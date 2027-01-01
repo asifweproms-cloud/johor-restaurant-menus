@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
-import { ArrowUp, CalendarCheck, Check, ChevronRight, Globe, Instagram, Menu as MenuIcon, QrCode, Search, ShieldCheck, SlidersHorizontal } from 'lucide-react';
+import { ArrowUp, CalendarCheck, Check, ChevronRight, Globe, Instagram, Menu as MenuIcon, QrCode, Search, ShieldCheck, SlidersHorizontal, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { motion } from 'framer-motion';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -57,18 +57,22 @@ export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { rest
   const [resBusy,setResBusy]=useState(false);
   const [resError,setResError]=useState('');
   const items = type==='food'?food:beverage;
+  const searching = query.trim().length>0;
+  const searchItems = searching ? [...food,...beverage] : items;
   const categories = useMemo(()=>[...new Set(items.map(i=>i.category))],[items]);
   const filtered = useMemo(()=>{
     const keywords = avoid.flatMap(a=>AVOID[a]??[]);
-    return items.filter(i=>{
-      const text=(i.name+' '+i.description+' '+i.category).toLowerCase();
-      if(query.trim() && !text.includes(query.toLowerCase())) return false;
+    const norm=(v:string)=>v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9\u0600-\u06ff]+/g,' ').trim();
+    const words=norm(query).split(' ').filter(Boolean);
+    return searchItems.filter(i=>{
+      const text=norm(i.name+' '+i.description+' '+i.category);
+      if(words.length && !words.every(w=>text.includes(w))) return false;
       if(keywords.some(k=>text.includes(k))) return false;
       return true;
     });
-  },[items,query,avoid]);
+  },[searchItems,query,avoid]);
   const catTiles = useMemo(()=> categories.map(c=>({name:c,image:items.find(i=>i.category===c)?.imageUrl??null})),[categories,items]);
-  const grouped = useMemo(()=> categories.map(c=>({name:c, dishes:filtered.filter(i=>i.category===c)})).filter(g=>g.dishes.length),[categories,filtered]);
+  const grouped = useMemo(()=>{ const cats=searching?[...new Set(filtered.map(i=>i.category))]:categories; return cats.map(c=>({name:c, dishes:filtered.filter(i=>i.category===c)})).filter(g=>g.dishes.length); },[categories,filtered,searching]);
   const shownGroups = (query||avoid.length) ? grouped : grouped.slice(0,visibleCats);
   const accent = restaurant.accent;
 
@@ -102,12 +106,15 @@ export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { rest
     <section className="relative flex min-h-dvh flex-col overflow-hidden">
       <div className="absolute inset-0"><Image src={restaurant.heroImage} alt="" fill priority sizes="100vw" className="kenburns object-cover"/></div>
       <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/45 to-black/90"/>
-      <header className="relative z-10 flex items-center justify-between p-5">
-        <button aria-label="Open menu drawer" onClick={()=>setDrawerOpen(true)} className="rounded-full bg-black/40 p-2.5 text-white backdrop-blur"><MenuIcon className="h-5 w-5"/></button>
-        <button onClick={()=>setLanguageOpen(true)} className="flex items-center gap-1.5 rounded-full bg-black/40 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur"><Globe className="h-3.5 w-3.5"/> {lang==='en'?'English':lang==='tr'?'Türkçe':'العربية'}</button>
+      <header className="relative z-10 grid grid-cols-[1fr_auto_1fr] items-center p-5">
+        <span/>
+        {restaurant.logoImage ? <Image src={restaurant.logoImage} alt={`${restaurant.name} logo`} width={160} height={100} className="max-h-16 w-auto rounded-2xl bg-black/50 p-2 object-contain ring-1 ring-white/20 backdrop-blur-sm"/> : <span className="font-serif text-xl font-bold text-white">{restaurant.name}</span>}
+        <span className="flex items-center justify-end gap-2">
+          <button onClick={()=>setLanguageOpen(true)} className="flex items-center gap-1.5 rounded-full bg-black/40 px-3 py-2 text-xs font-semibold text-white backdrop-blur"><Globe className="h-3.5 w-3.5"/> {lang==='en'?'English':lang==='tr'?'Türkçe':'العربية'}</button>
+          <button aria-label="Open menu drawer" onClick={()=>setDrawerOpen(true)} className="rounded-full bg-black/40 p-2.5 text-white backdrop-blur"><MenuIcon className="h-5 w-5"/></button>
+        </span>
       </header>
       <motion.div initial={{opacity:0,y:24}} animate={{opacity:1,y:0}} transition={{duration:0.7,ease:'easeOut'}} className="relative z-10 flex flex-1 flex-col items-center justify-center px-6 text-center">
-        {restaurant.logoImage && <Image src={restaurant.logoImage} alt={`${restaurant.name} logo`} width={220} height={160} className="mb-5 max-h-36 w-auto rounded-3xl bg-black/50 p-3 object-contain shadow-2xl ring-1 ring-white/20 backdrop-blur-sm"/>}
         <p className="text-[11px] font-bold uppercase tracking-[0.35em]" style={{color:accent}}>Johor Bahru · Malaysia</p>
         <h1 className="mt-3 font-serif text-5xl font-bold leading-tight text-white drop-shadow-[0_2px_18px_rgba(0,0,0,0.9)] sm:text-7xl">{restaurant.name}</h1>
         <p className="mt-3 max-w-md text-sm font-medium text-zinc-100 drop-shadow-[0_1px_10px_rgba(0,0,0,0.9)] sm:text-base">{restaurant.cuisine}</p>
@@ -117,8 +124,16 @@ export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { rest
     </section>
 
     {menuRevealed && <>
-    <section id="menu" className="mx-auto max-w-6xl scroll-mt-4 px-4 pb-16 pt-6 sm:px-5 lg:flex lg:max-w-[1440px] lg:gap-10 lg:px-10">
-      <aside className="sticky top-0 hidden h-dvh w-72 shrink-0 flex-col overflow-y-auto py-8 pe-2 lg:flex">
+    <header className="sticky top-0 z-40 grid grid-cols-[1fr_auto_1fr] items-center border-b border-white/10 px-4 py-3 backdrop-blur-xl" style={{background:`${restaurant.deep}f2`}}>
+      <span/>
+      {restaurant.logoImage ? <Image src={restaurant.logoImage} alt={`${restaurant.name} logo`} width={140} height={80} className="max-h-12 w-auto rounded-xl bg-black/40 p-1.5 object-contain ring-1 ring-white/15"/> : <span className="font-serif text-lg font-bold text-white">{restaurant.name}</span>}
+      <span className="flex items-center justify-end gap-2">
+        <button onClick={()=>setLanguageOpen(true)} className="flex items-center gap-1.5 rounded-full bg-white/5 px-3 py-2 text-xs font-semibold text-white ring-1 ring-white/15"><Globe className="h-3.5 w-3.5"/> {lang==='en'?'English':lang==='tr'?'Türkçe':'العربية'}</button>
+        <button aria-label="Open menu drawer" onClick={()=>setDrawerOpen(true)} className="rounded-full bg-white/5 p-2.5 text-white ring-1 ring-white/15"><MenuIcon className="h-5 w-5"/></button>
+      </span>
+    </header>
+    <section id="menu" className="mx-auto max-w-6xl scroll-mt-4 px-4 pb-16 pt-6 sm:px-5 lg:flex lg:max-w-[1680px] lg:gap-8 lg:px-8">
+      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col overflow-y-auto py-8 pe-2 lg:flex">
         <p className="font-serif text-2xl font-bold text-white">{restaurant.name}</p>
         <p className="mt-1 text-xs text-zinc-400">{restaurant.cuisine}</p>
         <p className="mt-8 text-[11px] font-black uppercase tracking-[0.35em]" style={{color:accent}}>{t.menu}</p>
@@ -137,14 +152,15 @@ export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { rest
       <div className="hidden items-center gap-3 pb-2 pt-8 lg:flex">
         <label className="relative flex-1">
           <Search className="absolute start-4 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"/>
-          <input value={query} onChange={e=>setQuery(e.target.value)} placeholder={t.search} className="h-12 w-full rounded-full border border-white/15 bg-white/5 ps-11 pe-4 text-sm text-white placeholder:text-zinc-500 outline-none focus:border-white/40"/>
+          <input value={query} onChange={e=>setQuery(e.target.value)} placeholder={t.search} className="h-12 w-full rounded-full border border-white/15 bg-white/5 ps-11 pe-11 text-sm text-white placeholder:text-zinc-500 outline-none focus:border-white/40"/>
+          {query && <button type="button" aria-label="Clear search" onClick={()=>setQuery('')} className="absolute end-3 top-1/2 -translate-y-1/2 rounded-full bg-white/10 p-1 text-white"><X className="h-4 w-4"/></button>}
         </label>
         <button aria-label="Filter" onClick={()=>{setDraftAvoid(avoid);setFilterOpen(true);}} className="relative shrink-0 rounded-full border border-white/15 bg-white/5 p-3.5 text-white">
           <SlidersHorizontal className="h-5 w-5"/>
           {avoid.length>0 && <span className="absolute -end-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-black text-white" style={{background:accent}}>{avoid.length}</span>}
         </button>
       </div>
-      <div className="sticky top-0 z-30 -mx-4 px-4 py-3 backdrop-blur-xl sm:-mx-5 sm:px-5 lg:hidden" style={{background:`${restaurant.deep}e6`}}>
+      <div className="sticky top-[72px] z-30 -mx-4 px-4 py-3 backdrop-blur-xl sm:-mx-5 sm:px-5 lg:hidden" style={{background:`${restaurant.deep}e6`}}>
         <Tabs value={type} onValueChange={v=>setType(v as 'food'|'beverage')}>
           <TabsList className="w-full justify-start gap-6 rounded-none bg-transparent p-0">
             <TabsTrigger value="food" className="rounded-none border-b-2 border-transparent px-1 pb-2.5 text-sm normal-case tracking-normal data-[state=active]:bg-transparent" style={type==='food'?{borderColor:accent,color:accent}:{}}>{t.foodMenu}</TabsTrigger>
@@ -154,7 +170,8 @@ export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { rest
         <div className="mt-3 flex items-center gap-2">
           <label className="relative flex-1">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"/>
-            <input value={query} onChange={e=>setQuery(e.target.value)} placeholder={t.search} className="h-11 w-full rounded-full border border-white/15 bg-white/5 pl-9 pr-3 text-sm text-white placeholder:text-zinc-500 outline-none focus:border-white/40"/>
+            <input value={query} onChange={e=>setQuery(e.target.value)} placeholder={t.search} className="h-11 w-full rounded-full border border-white/15 bg-white/5 pl-9 pr-10 text-sm text-white placeholder:text-zinc-500 outline-none focus:border-white/40"/>
+            {query && <button type="button" aria-label="Clear search" onClick={()=>setQuery('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full bg-white/10 p-1 text-white"><X className="h-4 w-4"/></button>}
           </label>
           <button aria-label="Filter by ingredients you avoid" onClick={()=>{setDraftAvoid(avoid);setFilterOpen(true);}}
             className="relative shrink-0 rounded-full border border-white/15 bg-white/5 p-3 text-white">
@@ -179,22 +196,23 @@ export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { rest
         </div>
       </div>
 
-      {shownGroups.length===0 && <p className="py-16 text-center text-zinc-400">{t.noMatch}</p>}
+      {shownGroups.length===0 && <div className="py-16 text-center"><p className="text-zinc-400">{t.noMatch}</p>{query && <button onClick={()=>setQuery('')} className="mt-4 rounded-full border border-white/25 px-5 py-2.5 text-sm font-bold text-white">{t.clearAll}</button>}</div>}
+      {searching && filtered.length>0 && <p className="pt-6 text-sm text-zinc-400">{filtered.length} {t.items.split('·')[0]}</p>}
       {shownGroups.map(g=>(
         <div key={g.name} id={'cat-'+g.name.replace(/[^a-z0-9]+/gi,'-')} data-cat={g.name} className="scroll-mt-36 pt-10">
           <h3 className="font-serif text-2xl font-semibold text-white sm:text-3xl">{catName(g.name)}</h3>
           <div className="mt-2 h-0.5 w-14 rounded" style={{background:accent}}/>
-          <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+          <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 lg:gap-6 xl:grid-cols-3">
             {g.dishes.map(d=>(
               <button key={d.id} onClick={()=>setSelected(d)} className="group overflow-hidden rounded-3xl bg-zinc-900/90 text-start shadow-lg ring-1 ring-white/5 transition hover:-translate-y-0.5 lg:flex lg:flex-row-reverse lg:items-stretch">
-                <div className="relative lg:w-32 lg:shrink-0">
-                  {d.imageUrl && <Image src={d.imageUrl} alt="" width={600} height={420} loading="lazy" sizes="(max-width:640px) 50vw, 25vw" className="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-105 lg:aspect-auto lg:h-full lg:min-h-32"/>}
+                <div className="relative lg:w-44 lg:shrink-0 xl:w-48">
+                  {d.imageUrl && <Image src={d.imageUrl} alt="" width={600} height={420} loading="lazy" sizes="(max-width:640px) 50vw, (max-width:1280px) 176px, 192px" className="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-105 lg:aspect-auto lg:h-full lg:min-h-40"/>}
                   {d.signature && <Badge className="absolute start-2 top-2 text-[10px] font-black uppercase tracking-wider text-white" style={{background:accent}}>{t.signature}</Badge>}
                 </div>
-                <div className="p-3.5 sm:p-4 lg:flex-1">
-                  <p className="line-clamp-2 min-h-10 font-semibold leading-snug text-white">{d.name}</p>
-                  <p className="mt-1 line-clamp-2 hidden text-xs text-zinc-400 sm:block">{d.description}</p>
-                  {d.priceLabel && <p className="mt-2 font-extrabold" style={{color:accent}}>{d.priceLabel}</p>}
+                <div className="p-3.5 sm:p-4 lg:flex lg:flex-1 lg:flex-col lg:p-5">
+                  <p className="line-clamp-2 min-h-10 font-semibold leading-snug text-white lg:min-h-0 lg:text-lg">{d.name}</p>
+                  <p className="mt-1 line-clamp-2 hidden text-xs leading-relaxed text-zinc-400 sm:block lg:mt-2 lg:line-clamp-3 lg:text-sm">{d.description}</p>
+                  {d.priceLabel && <p className="mt-2 font-extrabold lg:mt-auto lg:pt-3 lg:text-lg" style={{color:accent}}>{d.priceLabel}</p>}
                 </div>
               </button>))}
           </div>
