@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
-import { ArrowUp, CalendarCheck, Check, ChevronRight, Globe, Instagram, Menu as MenuIcon, QrCode, Search, ShieldCheck, SlidersHorizontal, Sun, Moon, X } from 'lucide-react';
+import { ArrowUp, CalendarCheck, Check, ChevronRight, Globe, Instagram, Menu as MenuIcon, QrCode, Search, ShieldCheck, SlidersHorizontal, Sun, Moon, X, LayoutGrid, Rows3 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { motion } from 'framer-motion';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -38,6 +38,9 @@ const TAGLINE:Record<string,Record<Lang,string>>={
 export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { restaurant:RestaurantInfo; food:Dish[]; beverage:Dish[]; qrDataUrl:string }) {
   const [lang,setLang]=useState<Lang>('en');
   const [mode,setMode]=useState<'day'|'night'>('night');
+  const [view,setView]=useState<'grid'|'list'>('grid');
+  const chooseView=(v:'grid'|'list')=>{setView(v);try{localStorage.setItem('menu-view',v);}catch{}};
+  useEffect(()=>{try{const v=localStorage.getItem('menu-view');if(v==='grid'||v==='list')setView(v);}catch{}},[]);
   const toggleMode=()=>{const m=mode==='night'?'day':'night';setMode(m);try{localStorage.setItem('menu-mode',m);}catch{}};
   useEffect(()=>{try{const m=localStorage.getItem('menu-mode');if(m==='day'||m==='night')setMode(m);}catch{}},[]);
   useEffect(()=>{document.documentElement.classList.toggle('day-mode',mode==='day');},[mode]);
@@ -189,7 +192,11 @@ export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { rest
             {avoid.length>0 && <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-black text-white" style={{background:accent}}>{avoid.length}</span>}
           </button>
         </div>
-        <div className="mt-3 flex gap-3 overflow-x-auto pb-1 no-scrollbar">
+        <div className="mt-3 flex items-center justify-end gap-1">
+          <button aria-label="Grid view" onClick={()=>chooseView('grid')} className="rounded-full p-2" style={view==='grid'?{background:accent,color:'#fff'}:{color:'#a1a1aa'}}><LayoutGrid className="h-5 w-5"/></button>
+          <button aria-label="List view" onClick={()=>chooseView('list')} className="rounded-full p-2" style={view==='list'?{background:accent,color:'#fff'}:{color:'#a1a1aa'}}><Rows3 className="h-5 w-5"/></button>
+        </div>
+        <div className="mt-1 flex gap-3 overflow-x-auto pb-1 no-scrollbar">
           {catTiles.map(t=>(
             <button key={t.name} onClick={()=>jump(t.name)} className="w-20 shrink-0 text-center">
               <span className="block overflow-hidden rounded-2xl border-2" style={{borderColor:activeCat===t.name?accent:'transparent'}}>
@@ -212,14 +219,14 @@ export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { rest
         <div key={g.name} id={'cat-'+g.name.replace(/[^a-z0-9]+/gi,'-')} data-cat={g.name} className="scroll-mt-36 pt-10">
           <h3 className="font-serif text-2xl font-semibold text-white sm:text-3xl">{catName(g.name)}</h3>
           <div className="mt-2 h-0.5 w-14 rounded" style={{background:accent}}/>
-          <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 lg:gap-6 xl:grid-cols-3">
+          <div className={`mt-6 grid gap-3 sm:gap-5 lg:grid-cols-3 lg:gap-6 xl:grid-cols-3 ${view==='list'?'grid-cols-1':'grid-cols-2'}`}>
             {g.dishes.map(d=>(
-              <button key={d.id} onClick={()=>setSelected(d)} className="group overflow-hidden rounded-2xl bg-zinc-900/70 text-start transition lg:flex lg:flex-row-reverse lg:items-stretch">
-                <div className="relative lg:w-44 lg:shrink-0 xl:w-48">
-                  {d.imageUrl && <Image src={d.imageUrl} alt="" width={600} height={420} loading="lazy" sizes="(max-width:640px) 50vw, (max-width:1280px) 176px, 192px" className="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-105 lg:aspect-auto lg:h-full lg:min-h-40"/>}
+              <button key={d.id} onClick={()=>setSelected(d)} className={`group overflow-hidden rounded-2xl bg-zinc-900/70 text-start transition lg:flex lg:flex-row-reverse lg:items-stretch ${view==='list'?'flex flex-row-reverse items-stretch':''}`}>
+                <div className={`relative lg:w-44 lg:shrink-0 xl:w-48 ${view==='list'?'w-32 shrink-0 sm:w-40':''}`}>
+                  {d.imageUrl && <Image src={d.imageUrl} alt="" width={600} height={420} loading="lazy" sizes="(max-width:640px) 50vw, (max-width:1280px) 176px, 192px" className={`w-full object-cover transition duration-500 group-hover:scale-105 lg:aspect-auto lg:h-full lg:min-h-40 ${view==='list'?'h-full min-h-28':'aspect-[4/3]'}`}/>}
                   {d.signature && <Badge className="absolute start-2 top-2 text-[10px] font-black uppercase tracking-wider text-white" style={{background:accent}}>{t.signature}</Badge>}
                 </div>
-                <div className="p-3.5 sm:p-4 lg:flex lg:flex-1 lg:flex-col lg:p-5">
+                <div className={`p-3.5 sm:p-4 lg:flex lg:flex-1 lg:flex-col lg:p-5 ${view==='list'?'flex flex-1 flex-col':''}`}>
                   <p className="line-clamp-2 min-h-10 font-semibold leading-snug text-white lg:min-h-0 lg:text-lg">{d.name}</p>
                   <p className="mt-1 line-clamp-2 hidden text-xs leading-relaxed text-zinc-400 sm:block lg:mt-2 lg:line-clamp-3 lg:text-sm">{d.description}</p>
                   {d.priceLabel && <p className="mt-2 font-extrabold lg:mt-auto lg:pt-3 lg:text-lg" style={{color:accent}}>{d.priceLabel}</p>}
