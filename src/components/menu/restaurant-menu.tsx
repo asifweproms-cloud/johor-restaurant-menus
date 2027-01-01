@@ -221,7 +221,7 @@ export function RestaurantMenu({ restaurant, food, beverage }: { restaurant:Rest
           <div className="mt-2 h-0.5 w-14 rounded" style={{background:accent}}/>
           <div className={`mt-6 grid gap-3 sm:gap-5 lg:grid-cols-3 lg:gap-6 xl:grid-cols-3 ${view==='list'?'grid-cols-1':'grid-cols-2'}`}>
             {g.dishes.map(d=>(
-              <button key={d.id} onClick={()=>setSelected(d)} className={`group overflow-hidden rounded-none bg-zinc-900/70 text-start transition lg:flex lg:flex-row-reverse lg:items-stretch ${view==='list'?'flex flex-row-reverse items-stretch':''}`}>
+              <button key={d.id} onClick={()=>setSelected(d)} className={`group dish-card overflow-hidden rounded-none text-start transition lg:flex lg:flex-row-reverse lg:items-stretch ${view==='list'?'flex flex-row-reverse items-stretch':''}`}>
                 <div className={`relative lg:w-44 lg:shrink-0 xl:w-48 ${view==='list'?'w-1/2 shrink-0':''}`}>
                   {d.imageUrl && <Image src={d.imageUrl} alt="" width={600} height={420} loading="lazy" sizes="(max-width:640px) 50vw, (max-width:1280px) 176px, 192px" className={`w-full object-cover transition duration-500 group-hover:scale-105 lg:aspect-auto lg:h-full lg:min-h-40 ${view==='list'?'h-full min-h-28':'aspect-[4/3]'}`}/>}
                   {d.signature && <Badge className="absolute start-2 top-2 text-[10px] font-black uppercase tracking-wider text-white" style={{background:accent}}>{t.signature}</Badge>}
