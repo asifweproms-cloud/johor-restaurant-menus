@@ -28,20 +28,40 @@ for (const [slug, data] of Object.entries(seed as Record<string, { name: string;
   const m = META[slug];
   const restaurant: Restaurant = { id: `rest-${slug}`, slug, name: data.name, subtitle: data.subtitle, cuisine: m.cuisine, accent: m.accent, deep: m.deep, heroImage: m.hero, logoImage: m.logo, isShared: slug === 'drinks', sortOrder: m.order, createdAt: now, updatedAt: now };
   restaurants.push(restaurant);
-  const images = ((manifest as Record<string, string[]>)[slug] ?? []).filter(f => f.endsWith('.jpg'));
+  // Dish photos only: never cover/logo page (page 001) or hero/logo files.
+  const images = ((manifest as Record<string, string[]>)[slug] ?? []).filter(f =>
+    f.endsWith('.jpg') && !f.includes('/img-001-') && f !== m.hero && f !== m.logo);
+  const pageOf = (f: string) => { const mm = f.match(/img-(\d+)-/); return mm ? parseInt(mm[1], 10) : 0; };
   const catOrder = new Map<string, number>();
   for (const it of data.items) if (!catOrder.has(it.category)) catOrder.set(it.category, catOrder.size);
   const menuType = slug === 'drinks' ? 'beverage' : 'food';
+  // Category photo pool: images from the PDF page(s) for that category
+  // (drinks book: one category per page from page 2; others proportional).
+  const poolFor = (order: number) => {
+    if (slug === 'drinks') {
+      const pool = images.filter(f => pageOf(f) === order + 2);
+      if (pool.length) return pool;
+    }
+    const start = Math.floor((order / Math.max(catOrder.size, 1)) * images.length);
+    const end = Math.max(start + 1, Math.floor(((order + 1) / Math.max(catOrder.size, 1)) * images.length));
+    const pool = images.slice(start, end);
+    return pool.length ? pool : images;
+  };
   for (const [name, order] of catOrder) {
-    categories.push({ id: `cat-${slug}-${order}`, name, menuType, sortOrder: order, imageUrl: images.length ? images[order % images.length] : null, restaurantId: restaurant.id });
+    const pool = poolFor(order);
+    categories.push({ id: `cat-${slug}-${order}`, name, menuType, sortOrder: order, imageUrl: pool.length ? pool[0] : null, restaurantId: restaurant.id });
   }
-  data.items.forEach((it, idx) => {
+  const catCount = new Map<string, number>();
+  data.items.forEach((it) => {
+    const order = catOrder.get(it.category) ?? 0;
+    const pool = poolFor(order);
+    const n = catCount.get(it.category) ?? 0; catCount.set(it.category, n + 1);
     const cat = categories.find(c => c.restaurantId === restaurant.id && c.name === it.category)!;
     items.push({
       id: `item-${slug}-${it.number}`, number: it.number, name: it.name, description: it.description,
       priceLabel: it.price_tbc ? null : it.price_label, priceTbc: it.price_tbc, menuType,
       visible: true, signature: /signature|royal|chef/i.test(it.name),
-      imageUrl: images.length ? images[idx % images.length] : null,
+      imageUrl: pool.length ? pool[n % pool.length] : null,
       sortOrder: it.number, restaurantId: restaurant.id, categoryId: cat.id, createdAt: now, updatedAt: now,
     });
   });
