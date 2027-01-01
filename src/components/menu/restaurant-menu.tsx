@@ -218,7 +218,7 @@ export function RestaurantMenu({ restaurant, food, beverage }: { restaurant:Rest
           {catTiles.map(t=>(
             <button key={t.name} onClick={()=>jump(t.name)} className="w-20 shrink-0 text-center">
               <span className="block overflow-hidden rounded-none" style={{borderColor:activeCat===t.name?accent:'transparent'}}>
-                {t.image && <Image src={t.image} alt="" width={160} height={160} loading="lazy" className="aspect-square w-full object-cover"/>}
+                {t.image && <Image src={t.image} alt="" width={160} height={160} loading="lazy" className="aspect-square w-full bg-black/20 object-contain"/>}
               </span>
               <span className={cn('mt-1.5 block truncate text-[11px] font-semibold',activeCat===t.name?'text-white':'text-zinc-400')}>{catName(t.name)}</span>
               <span className="mx-auto mt-1 block h-0.5 w-8 rounded" style={{background:activeCat===t.name?accent:'transparent'}}/>
@@ -241,7 +241,7 @@ export function RestaurantMenu({ restaurant, food, beverage }: { restaurant:Rest
             {g.dishes.map(d=>(
               <button key={d.id} onClick={()=>setSelected(d)} className={`group dish-card overflow-hidden rounded-none text-start transition lg:flex lg:flex-col ${view==='list'?'flex flex-row-reverse items-stretch':''}`}>
                 <div className={`relative lg:w-full ${view==='list'?'w-1/2 shrink-0 lg:w-full':''}`}>
-                  {d.imageUrl && <Image src={d.imageUrl} alt="" width={900} height={560} loading="lazy" sizes="(max-width:640px) 50vw, (max-width:1280px) 40vw, 560px" className={`w-full object-cover transition duration-500 group-hover:scale-105 lg:h-auto ${cols===1?'lg:aspect-[21/9]':'lg:aspect-[16/10]'} ${view==='list'?'h-full min-h-28':'aspect-[4/3]'}`}/>}
+                  {d.imageUrl && <Image src={d.imageUrl} alt="" width={900} height={560} loading="lazy" sizes="(max-width:640px) 50vw, (max-width:1280px) 40vw, 560px" className={`w-full object-contain object-center lg:h-auto ${cols===1?'lg:aspect-[21/10]':'lg:aspect-[4/3]'} ${view==='list'?'h-full min-h-28':'aspect-[4/3]'}`} style={{background:mode==='day'?'#f3ead9':'#17171c'}}/>}
                   {d.signature && <Badge className="absolute start-2 top-2 text-[10px] font-black uppercase tracking-wider text-white" style={{background:accent}}>{t.signature}</Badge>}
                 </div>
                 <div className={`p-3.5 sm:p-4 lg:flex lg:flex-1 lg:flex-col lg:p-5 ${view==='list'?'flex w-1/2 flex-col':''}`}>
@@ -306,7 +306,7 @@ export function RestaurantMenu({ restaurant, food, beverage }: { restaurant:Rest
     <Dialog open={!!selected} onOpenChange={o=>{ if(!o) setSelected(null); }}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto p-0">
         {selected && <>
-          {selected.imageUrl && <Image src={selected.imageUrl} alt="" width={900} height={560} className="h-56 w-full rounded-none object-cover sm:h-64"/>}
+          {selected.imageUrl && <Image src={selected.imageUrl} alt="" width={900} height={560} className="max-h-[48dvh] w-full rounded-none object-contain object-center" style={{background:mode==='day'?'#f3ead9':'#17171c'}}/>}
           <div className="p-6">
             <p className="text-[11px] font-bold uppercase tracking-[0.25em]" style={{color:accent}}>{catName(selected.category)} · No. {selected.number}</p>
             <DialogTitle className="mt-2 text-3xl">{selected.name}</DialogTitle>
