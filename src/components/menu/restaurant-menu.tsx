@@ -178,12 +178,7 @@ export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { rest
             <button key={c} onClick={()=>jump(c)} className="block w-full rounded-lg px-3.5 py-2.5 text-left text-[15px] font-medium transition hover:bg-white/5"
               style={activeCat===c?{color:accent,background:`${accent}1f`,fontWeight:700}:{color:mode==='day'?'#292524':'#e4e4e7'}}>{catName(c)}</button>))}
         </nav>
-        <div className="mt-auto flex items-center gap-3 pt-8">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={qrDataUrl} alt={`${restaurant.name} menu QR code`} className="h-16 w-16 shrink-0 rounded-lg bg-white p-1"/>
-          <span className="text-xs leading-relaxed text-zinc-400"><span className="flex items-center gap-1.5 text-sm font-bold text-white"><QrCode className="h-4 w-4" style={{color:accent}}/>{t.scan}</span>{restaurant.name}</span>
-        </div>
-        <button onClick={()=>setLanguageOpen(true)} className="flex items-center gap-2 pt-5 text-sm font-semibold text-zinc-300"><Globe className="h-4 w-4"/> {lang==='en'?'English':lang==='tr'?'Türkçe':'العربية'}</button>
+        <button onClick={()=>setLanguageOpen(true)} className="mt-auto flex items-center gap-2 pt-8 text-sm font-semibold text-zinc-300"><Globe className="h-4 w-4"/> {lang==='en'?'English':lang==='tr'?'Türkçe':'العربية'}</button>
       </aside>
       <div className="min-w-0 flex-1">
       <div className="hidden items-center justify-between gap-4 border-b border-white/10 pb-4 lg:flex">
@@ -302,7 +297,7 @@ export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { rest
           <span className="mt-4 flex items-center gap-2 text-zinc-500"><Instagram className="h-5 w-5"/> {t.comingSoon}</span>
           <span className="mt-6 flex items-center gap-4">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={qrDataUrl} alt={`${restaurant.name} menu QR code`} className="h-24 w-24 rounded-xl bg-white p-1.5"/>
+            <img src={qrDataUrl} alt={`${restaurant.name} menu QR code`} className="h-20 w-20 rounded-xl bg-white p-1.5"/>
             <span className="text-sm"><span className="flex items-center gap-1.5 font-bold text-white"><QrCode className="h-4 w-4" style={{color:accent}}/>{t.scan}</span><span className="mt-1 block text-zinc-400">{restaurant.name} · Johor Bahru</span></span>
           </span>
         </div>
@@ -365,7 +360,7 @@ export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { rest
         </div>
         <div className="mt-7 flex flex-col items-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={qrDataUrl} alt={`${restaurant.name} menu QR code`} className="h-36 w-36 rounded-2xl bg-white p-2"/>
+          <img src={qrDataUrl} alt={`${restaurant.name} menu QR code`} className="h-28 w-28 rounded-2xl bg-white p-2"/>
           <p className="mt-2 flex items-center gap-1.5 text-sm font-bold text-white"><QrCode className="h-4 w-4" style={{color:accent}}/>{t.scan}</p>
         </div>
         <button onClick={()=>{setInfoOpen(false);setResStep(1);setResDone(false);setResOpen(true);}} className="mt-7 w-full rounded-full py-4 font-black uppercase tracking-widest text-white" style={{background:accent}}>{t.reservation}</button>
