@@ -228,9 +228,9 @@ export function RestaurantMenu({ restaurant, food, beverage }: { restaurant:Rest
           <div className="mt-2 h-0.5 w-14 rounded" style={{background:accent}}/>
           <div className={`mt-6 grid gap-3 sm:gap-5 lg:gap-6 ${cols===1?'lg:grid-cols-1':cols===2?'lg:grid-cols-2':'lg:grid-cols-3'} ${view==='list'?'grid-cols-1':'grid-cols-2'}`}>
             {g.dishes.map(d=>(
-              <button key={d.id} onClick={()=>setSelected(d)} className={`group dish-card overflow-hidden rounded-none text-start transition lg:flex lg:flex-row-reverse lg:items-stretch ${view==='list'?'flex flex-row-reverse items-stretch':''}`}>
-                <div className={`relative lg:w-44 lg:shrink-0 xl:w-48 ${view==='list'?'w-1/2 shrink-0':''}`}>
-                  {d.imageUrl && <Image src={d.imageUrl} alt="" width={600} height={420} loading="lazy" sizes="(max-width:640px) 50vw, (max-width:1280px) 176px, 192px" className={`w-full object-cover transition duration-500 group-hover:scale-105 lg:aspect-auto lg:h-full lg:min-h-40 ${view==='list'?'h-full min-h-28':'aspect-[4/3]'}`}/>}
+              <button key={d.id} onClick={()=>setSelected(d)} className={`group dish-card overflow-hidden rounded-none text-start transition lg:flex lg:flex-col ${view==='list'?'flex flex-row-reverse items-stretch':''}`}>
+                <div className={`relative lg:w-full ${view==='list'?'w-1/2 shrink-0 lg:w-full':''}`}>
+                  {d.imageUrl && <Image src={d.imageUrl} alt="" width={900} height={560} loading="lazy" sizes="(max-width:640px) 50vw, (max-width:1280px) 40vw, 560px" className={`w-full object-cover transition duration-500 group-hover:scale-105 lg:h-auto ${cols===1?'lg:aspect-[21/9]':'lg:aspect-[16/10]'} ${view==='list'?'h-full min-h-28':'aspect-[4/3]'}`}/>}
                   {d.signature && <Badge className="absolute start-2 top-2 text-[10px] font-black uppercase tracking-wider text-white" style={{background:accent}}>{t.signature}</Badge>}
                 </div>
                 <div className={`p-3.5 sm:p-4 lg:flex lg:flex-1 lg:flex-col lg:p-5 ${view==='list'?'flex w-1/2 flex-col':''}`}>
