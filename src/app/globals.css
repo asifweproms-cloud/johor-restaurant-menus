@@ -20,3 +20,9 @@ body { background:#0b0b0d; color:#f5f1e8; font-family: var(--font-inter), system
 html.day-mode [data-radix-popper-content-wrapper],html.day-mode [role=dialog]{color:#1c1917}
 .day-mode .splash .text-white{color:#fff!important}
 .day-mode .splash .text-zinc-100{color:#f4f4f5!important}
+
+html.day-mode [role=dialog]{background:#fff!important;color:#1c1917!important}
+html.day-mode [role=dialog] .text-white{color:#1c1917!important}
+html.day-mode [role=dialog] .text-zinc-300,html.day-mode [role=dialog] .text-zinc-400{color:#44403c!important}
+html.day-mode [role=dialog] button{color:inherit}
+html.day-mode [role=dialog] input,html.day-mode [role=dialog] select{color:#1c1917!important;background:rgba(0,0,0,.05)!important;border-color:rgba(0,0,0,.2)!important}

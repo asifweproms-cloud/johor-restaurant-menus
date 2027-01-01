@@ -310,7 +310,7 @@ export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { rest
 
     <Sheet open={filterOpen} onOpenChange={setFilterOpen}>
       <SheetContent side="bottom" className="mx-auto max-w-lg pb-10">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between pe-12">
           <SheetTitle>{t.filter}</SheetTitle>
           <button className="text-sm font-semibold" style={{color:accent}} onClick={()=>setDraftAvoid([])}>{t.clearAll}</button>
         </div>
@@ -320,7 +320,7 @@ export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { rest
             const on=draftAvoid.includes(name);
             return <button key={name} onClick={()=>setDraftAvoid(on?draftAvoid.filter(a=>a!==name):[...draftAvoid,name])}
               className="flex w-full items-center gap-3 rounded-2xl px-4 py-3.5 text-left font-semibold text-white hover:bg-white/5">
-              <span className="flex h-6 w-6 items-center justify-center rounded-md border" style={on?{background:accent,borderColor:accent}:{borderColor:'rgba(255,255,255,0.35)'}}>
+              <span className="flex h-6 w-6 items-center justify-center rounded-md border" style={on?{background:accent,borderColor:accent}:{borderColor:mode==='day'?'rgba(0,0,0,0.45)':'rgba(255,255,255,0.35)'}}>
                 {on && <Check className="h-4 w-4 text-white"/>}</span>{name}</button>;})}
         </div>
         <button onClick={()=>{setAvoid(draftAvoid);setFilterOpen(false);}}
