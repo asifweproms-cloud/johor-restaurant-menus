@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
-import { ArrowUp, CalendarCheck, Check, ChevronRight, Globe, Instagram, Menu as MenuIcon, QrCode, Search, ShieldCheck, SlidersHorizontal, Sun, Moon, X, LayoutGrid, Rows3 } from 'lucide-react';
+import { ArrowUp, CalendarCheck, Check, ChevronRight, Globe, Instagram, Menu as MenuIcon, QrCode, Search, ShieldCheck, SlidersHorizontal, Sun, Moon, X, LayoutGrid, Rows3, Square, Columns2, Columns3 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { motion } from 'framer-motion';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -39,6 +39,9 @@ export function RestaurantMenu({ restaurant, food, beverage }: { restaurant:Rest
   const [lang,setLang]=useState<Lang>('en');
   const [mode,setMode]=useState<'day'|'night'>('night');
   const [view,setView]=useState<'grid'|'list'>('grid');
+  const [cols,setCols]=useState<1|2|3>(3);
+  const chooseCols=(c:1|2|3)=>{setCols(c);try{localStorage.setItem('menu-cols',String(c));}catch{}};
+  useEffect(()=>{try{const c=localStorage.getItem('menu-cols');if(c==='1'||c==='2'||c==='3')setCols(Number(c) as 1|2|3);}catch{}},[]);
   const chooseView=(v:'grid'|'list')=>{setView(v);try{localStorage.setItem('menu-view',v);}catch{}};
   useEffect(()=>{try{const v=localStorage.getItem('menu-view');if(v==='grid'||v==='list')setView(v);}catch{}},[]);
   const toggleMode=()=>{const m=mode==='night'?'day':'night';setMode(m);try{localStorage.setItem('menu-mode',m);}catch{}};
@@ -193,8 +196,12 @@ export function RestaurantMenu({ restaurant, food, beverage }: { restaurant:Rest
           </button>
         </div>
         <div className="mt-3 flex items-center justify-end gap-1">
-          <button aria-label="Grid view" onClick={()=>chooseView('grid')} className="rounded-full p-2" style={view==='grid'?{background:accent,color:'#fff'}:{color:'#a1a1aa'}}><LayoutGrid className="h-5 w-5"/></button>
-          <button aria-label="List view" onClick={()=>chooseView('list')} className="rounded-full p-2" style={view==='list'?{background:accent,color:'#fff'}:{color:'#a1a1aa'}}><Rows3 className="h-5 w-5"/></button>
+          <button aria-label="Grid view" data-mobile="1" onClick={()=>chooseView('grid')} className="rounded-full p-2 lg:hidden" style={view==='grid'?{background:accent,color:'#fff'}:{color:'#a1a1aa'}}><LayoutGrid className="h-5 w-5"/></button>
+          <button aria-label="List view" onClick={()=>chooseView('list')} className="rounded-full p-2 lg:hidden" style={view==='list'?{background:accent,color:'#fff'}:{color:'#a1a1aa'}}><Rows3 className="h-5 w-5"/></button>
+          <span className="hidden items-center gap-1 lg:flex">
+            {([1,2,3] as const).map(c=>{const Icon=c===1?Square:c===2?Columns2:Columns3;return(
+              <button key={c} aria-label={`${c} cards per row`} title={`${c}`} onClick={()=>chooseCols(c)} className="rounded-full p-2" style={cols===c?{background:accent,color:'#fff'}:{color:'#a1a1aa'}}><Icon className="h-5 w-5"/></button>);})}
+          </span>
         </div>
         <div className="mt-1 flex gap-3 overflow-x-auto pb-1 no-scrollbar">
           {catTiles.map(t=>(
@@ -219,7 +226,7 @@ export function RestaurantMenu({ restaurant, food, beverage }: { restaurant:Rest
         <div key={g.name} id={'cat-'+g.name.replace(/[^a-z0-9]+/gi,'-')} data-cat={g.name} className="scroll-mt-36 pt-10">
           <h3 className="font-serif text-2xl font-semibold text-white sm:text-3xl">{catName(g.name)}</h3>
           <div className="mt-2 h-0.5 w-14 rounded" style={{background:accent}}/>
-          <div className={`mt-6 grid gap-3 sm:gap-5 lg:grid-cols-3 lg:gap-6 xl:grid-cols-3 ${view==='list'?'grid-cols-1':'grid-cols-2'}`}>
+          <div className={`mt-6 grid gap-3 sm:gap-5 lg:gap-6 ${cols===1?'lg:grid-cols-1':cols===2?'lg:grid-cols-2':'lg:grid-cols-3'} ${view==='list'?'grid-cols-1':'grid-cols-2'}`}>
             {g.dishes.map(d=>(
               <button key={d.id} onClick={()=>setSelected(d)} className={`group dish-card overflow-hidden rounded-none text-start transition lg:flex lg:flex-row-reverse lg:items-stretch ${view==='list'?'flex flex-row-reverse items-stretch':''}`}>
                 <div className={`relative lg:w-44 lg:shrink-0 xl:w-48 ${view==='list'?'w-1/2 shrink-0':''}`}>
