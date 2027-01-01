@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
-import { ArrowUp, CalendarCheck, Check, ChevronRight, Globe, Instagram, Menu as MenuIcon, QrCode, Search, ShieldCheck, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { ArrowUp, CalendarCheck, Check, ChevronRight, Globe, Instagram, Menu as MenuIcon, QrCode, Search, ShieldCheck, SlidersHorizontal } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { motion } from 'framer-motion';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -21,7 +21,20 @@ const AVOID: Record<string,string[]> = {
   Seafood:['fish','prawn','shrimp','crab','squid','mussel','oyster','scallop','lobster'],
   Sesame:['sesame'], Soy:['soy','tofu'],
 };
+type Lang='en'|'tr'|'ar';
+const T:Record<Lang,Record<string,string>>={
+ en:{menu:'Menu',food:'Food',beverage:'Beverage',foodMenu:'Food Menu',beverageMenu:'Beverage Menu',search:'Search dishes…',selectMenu:'Select a Menu',items:'items · prices in RM',language:'Language',reservation:'Make a Reservation',privacy:'Privacy Settings',filter:'Filter',clearAll:'Clear All',avoid:'Ingredients you avoid',filterNote:'Dishes mentioning these in their name or description will be hidden. Based on menu wording only, not certified allergen information.',showFull:'Show the full menu',noMatch:'{t.noMatch}',scan:'Scan for Menu',privateTest:'Private test · Draft menu',sister:'Sister restaurants',comingSoon:'{t.comingSoon}',guests:'how many guests?',next:'Next',back:'Back',details:'Your details',tableFor:'Table for',date:'Date',time:'Time',name:'Name',phone:'Phone',yourName:'Your name',phoneNumber:'Phone number',requestTable:'Request table',sending:'Sending…',received:'Request received',done:'Done',thankYou:'Thank you',confirm:'{t.confirm}',privacyText:'{t.privacyText}',selectLanguage:'Select Language',signature:'Signature',refPhotos:'{t.refPhotos}',couldNot:'Could not send your request. Please try again.',categories:'Categories'},
+ tr:{menu:'Menü',food:'Yemek',beverage:'İçecek',foodMenu:'Yemek Menüsü',beverageMenu:'İçecek Menüsü',search:'Yemek ara…',selectMenu:'Menü Seçin',items:'ürün · fiyatlar RM',language:'Dil',reservation:'Rezervasyon Yap',privacy:'Gizlilik Ayarları',filter:'Filtrele',clearAll:'Tümünü Temizle',avoid:'Kaçındığınız malzemeler',filterNote:'Adında veya açıklamasında bunlardan bahsedilen yemekler gizlenir. Yalnızca menü ifadesine dayanır, sertifikalı alerjen bilgisi değildir.',showFull:'Tüm menüyü göster',noMatch:'Aramanıza uyan yemek yok.',scan:'Menü için Tarayın',privateTest:'Özel test · Taslak menü',sister:'Kardeş restoranlar',comingSoon:'Instagram — yakında',guests:'kaç misafir?',next:'İleri',back:'Geri',details:'Bilgileriniz',tableFor:'Masa',date:'Tarih',time:'Saat',name:'İsim',phone:'Telefon',yourName:'Adınız',phoneNumber:'Telefon numarası',requestTable:'Masa İste',sending:'Gönderiliyor…',received:'İstek alındı',done:'Tamam',thankYou:'Teşekkürler',confirm:'Kısa süre içinde onaylayacağız.',privacyText:'Bu özel bir test menüsüdür. Sizi takip etmeyiz, reklam çerezi koymayız ve hesap istemeyiz. Gönderdiğiniz rezervasyon istekleri yalnızca masanızı ayarlamak için kullanılır.',selectLanguage:'Dil Seçin',signature:'İmza',refPhotos:'Özel test menüsü. Referans fotoğraflar — final fotoğraflar yayından önce gelecek.',couldNot:'İsteğiniz gönderilemedi. Lütfen tekrar deneyin.',categories:'Kategoriler'},
+ ar:{menu:'القائمة',food:'طعام',beverage:'مشروبات',foodMenu:'قائمة الطعام',beverageMenu:'قائمة المشروبات',search:'ابحث عن الأطباق…',selectMenu:'اختر قائمة',items:'عنصر · الأسعار بالرينغيت',language:'اللغة',reservation:'احجز طاولة',privacy:'إعدادات الخصوصية',filter:'تصفية',clearAll:'مسح الكل',avoid:'المكونات التي تتجنبها',filterNote:'سيتم إخفاء الأطباق التي تذكر هذه المكونات في اسمها أو وصفها. يعتمد على نص القائمة فقط، وليس معلومات حساسية معتمدة.',showFull:'عرض القائمة كاملة',noMatch:'لا توجد أطباق مطابقة لبحثك.',scan:'امسح لعرض القائمة',privateTest:'اختبار خاص · قائمة مسودة',sister:'المطاعم الشقيقة',comingSoon:'إنستغرام — قريباً',guests:'كم عدد الضيوف؟',next:'التالي',back:'رجوع',details:'بياناتك',tableFor:'طاولة لـ',date:'التاريخ',time:'الوقت',name:'الاسم',phone:'الهاتف',yourName:'اسمك',phoneNumber:'رقم الهاتف',requestTable:'اطلب طاولة',sending:'جارٍ الإرسال…',received:'تم استلام الطلب',done:'تم',thankYou:'شكراً لك',confirm:'سنؤكد قريباً.',privacyText:'هذه قائمة اختبار خاصة. لا نتتبعك ولا نضع ملفات تعريف إعلانية ولا نطلب حساباً. تُستخدم طلبات الحجز فقط لترتيب طاولتك.',selectLanguage:'اختر اللغة',signature:'مميز',refPhotos:'قائمة اختبار خاصة. صور مرجعية — الصور النهائية قبل الإطلاق.',couldNot:'تعذر إرسال طلبك. حاول مرة أخرى.',categories:'الفئات'},
+};
+const CAT_T:Record<string,[string,string]>={'Starters & Soups':['Başlangıçlar ve Çorbalar','المقبلات والشوربات'],'Soups & Starters':['Çorbalar ve Başlangıçlar','الشوربات والمقبلات'],'Soups & Salads':['Çorbalar ve Salatalar','الشوربات والسلطات'],'Salads & Raita':['Salatalar ve Raita','السلطات والرايتا'],'Cold Mezze':['Soğuk Mezeler','مقبلات باردة'],'Hot Mezze & Breakfast':['Sıcak Mezeler ve Kahvaltı','مقبلات ساخنة وفطور'],'Desserts':['Tatlılar','الحلويات'],'Sweet Traditions':['Tatlı Gelenekler','حلويات تقليدية'],'Fresh Juices':['Taze Meyve Suları','عصائر طازجة'],'Soft Drinks & Water':['Gazlı İçecekler ve Su','مشروبات غازية وماء'],'Traditional Beverages':['Geleneksel İçecekler','مشروبات تقليدية'],'Seafood':['Deniz Ürünleri','مأكولات بحرية'],'Fish & Seafood':['Balık ve Deniz Ürünleri','أسماك ومأكولات بحرية'],'Fish':['Balık','أسماك'],'Live Crab':['Canlı Yengeç','سلطعون حي'],'Prawns & Squid':['Karides ve Kalamar','روبيان وحبار'],'Charcoal Grills':['Köz Izgaralar','مشويات على الفحم'],'Signature Grills':['İmza Izgaralar','مشويات مميزة'],'Western Grill':['Batı Izgarası','مشويات غربية'],'Vegetarian':['Vejetaryen','نباتي'],'Vegetables & Tofu':['Sebzeler ve Tofu','خضروات وتوفو'],'Rice & Noodles':['Pirinç ve Erişte','أرز ونودلز'],'Biryani & Rice':['Biryani ve Pirinç','برياني وأرز'],'Mandi, Kabsa & Rice':['Mandi, Kabsa ve Pirinç','مندي وكبسة وأرز'],'Sides':['Yan Ürünler','أطباق جانبية'],'Shawarma':['Şavurma','شاورما'],'Tandoor Breads':['Tandır Ekmekleri','خبز التندور'],'Pide & Levantine Bakery':['Pide ve Levant Fırını','بيده ومخبوزات شامية'],'Sharing Platters':['Paylaşım Tabakları','أطباق للمشاركة'],'Royal Sharing Feasts':['Kraliyet Paylaşım Ziyafetleri','ولائم ملكية للمشاركة'],'Royal Roasts':['Kraliyet Kızartmaları','مشويات ملكية'],'Stews & Tagines':['Güveçler ve Tajinler','يخنات وطواجن'],'Persian Kebab House':['İran Kebap Evi','كباب فارسي'],'Local Delights':['Yerel Lezzetler','أطباق محلية'],'Malaysian & Asian Favourites':['Malezya ve Asya Favorileri','أطباق ماليزية وآسيوية'],'Classic & Iced Teas':['Klasik ve Buzlu Çaylar','شاي كلاسيكي ومثلج'],'Middle Eastern Tea & Coffee':['Orta Doğu Çayı ve Kahvesi','شاي وقهوة شرقية'],'Café & Chocolate':['Kafe ve Çikolata','قهوة وشوكولاتة'],'Mocktails & Fruit Blends':['Mocktail ve Meyve Karışımları','موكتيلات وخلطات فواكه'],'Lassi, Shakes & Coolers':['Lassi, Milkshake ve Serinleticiler','لاسي وميلك شيك ومنعشات']};
+
 export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { restaurant:RestaurantInfo; food:Dish[]; beverage:Dish[]; qrDataUrl:string }) {
+  const [lang,setLang]=useState<Lang>('en');
+  const t=T[lang];
+  const catName=(c:string)=>lang==='en'?c:(CAT_T[c]?.[lang==='tr'?0:1]??c);
+  const chooseLang=(l:Lang)=>{setLang(l);try{localStorage.setItem('menu-lang',l);}catch{} setLanguageOpen(false);};
+  useEffect(()=>{try{const l=localStorage.getItem('menu-lang');if(l==='en'||l==='tr'||l==='ar')setLang(l);}catch{}},[]);
   const [sheetOpen,setSheetOpen]=useState(false);
   const [drawerOpen,setDrawerOpen]=useState(false);
   const [type,setType]=useState<'food'|'beverage'>('food');
@@ -81,16 +94,16 @@ export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { rest
         body:JSON.stringify({restaurantSlug:restaurant.slug,partySize:party,...resForm})});
       if(!r.ok) throw new Error('failed');
       setResDone(true);
-    }catch{ setResError('Could not send your request. Please try again.'); }
+    }catch{ setResError(t.couldNot); }
     finally{ setResBusy(false); }
   };
-  return <main className="min-h-dvh" style={{background:restaurant.deep, ['--accent' as string]:accent}}>
+  return <main dir={lang==='ar'?'rtl':'ltr'} className="min-h-dvh" style={{background:restaurant.deep, ['--accent' as string]:accent}}>
     <section className="relative flex min-h-dvh flex-col overflow-hidden">
       <div className="absolute inset-0"><Image src={restaurant.heroImage} alt="" fill priority sizes="100vw" className="kenburns object-cover"/></div>
       <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/25 to-black/90"/>
       <header className="relative z-10 flex items-center justify-between p-5">
         <button aria-label="Open menu drawer" onClick={()=>setDrawerOpen(true)} className="rounded-full bg-black/40 p-2.5 text-white backdrop-blur"><MenuIcon className="h-5 w-5"/></button>
-        <span className="flex items-center gap-1.5 rounded-full bg-black/40 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur"><Globe className="h-3.5 w-3.5"/> English{restaurant.slug==='al-tarbouch'?' · العربية':''}</span>
+        <button onClick={()=>setLanguageOpen(true)} className="flex items-center gap-1.5 rounded-full bg-black/40 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur"><Globe className="h-3.5 w-3.5"/> {lang==='en'?'English':lang==='tr'?'Türkçe':'العربية'}</button>
       </header>
       <motion.div initial={{opacity:0,y:24}} animate={{opacity:1,y:0}} transition={{duration:0.7,ease:'easeOut'}} className="relative z-10 flex flex-1 flex-col items-center justify-center px-6 text-center">
         {restaurant.logoImage && <Image src={restaurant.logoImage} alt={`${restaurant.name} logo`} width={220} height={160} className="mb-5 max-h-36 w-auto rounded-2xl object-contain drop-shadow-2xl"/>}
@@ -98,45 +111,53 @@ export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { rest
         <h1 className="mt-3 font-serif text-5xl font-bold leading-tight text-white sm:text-7xl">{restaurant.name}</h1>
         <p className="mt-3 max-w-md text-sm text-zinc-200 sm:text-base">{restaurant.cuisine}</p>
         <div className="mx-auto mt-6 h-px w-24" style={{background:accent}}/>
-        <button onClick={()=>setSheetOpen(true)} className="mt-8 rounded-full px-10 py-4 text-sm font-black uppercase tracking-[0.3em] text-white shadow-2xl transition hover:scale-105" style={{background:accent}}>Menu</button>
+        <button onClick={()=>setSheetOpen(true)} className="mt-8 rounded-full px-10 py-4 text-sm font-black uppercase tracking-[0.3em] text-white shadow-2xl transition hover:scale-105" style={{background:accent}}>{t.menu}</button>
         <div className="mt-4 flex gap-3">
-          <button onClick={()=>choose('food')} className="rounded-full border border-white/40 bg-black/30 px-5 py-2 text-xs font-bold uppercase tracking-widest text-white backdrop-blur">Food</button>
-          <button onClick={()=>choose('beverage')} className="rounded-full border border-white/40 bg-black/30 px-5 py-2 text-xs font-bold uppercase tracking-widest text-white backdrop-blur">Beverage</button>
+          <button onClick={()=>choose('food')} className="rounded-full border border-white/40 bg-black/30 px-5 py-2 text-xs font-bold uppercase tracking-widest text-white backdrop-blur">{t.food}</button>
+          <button onClick={()=>choose('beverage')} className="rounded-full border border-white/40 bg-black/30 px-5 py-2 text-xs font-bold uppercase tracking-widest text-white backdrop-blur">{t.beverage}</button>
         </div>
       </motion.div>
-      <p className="relative z-10 pb-6 text-center text-[11px] uppercase tracking-[0.3em] text-zinc-400">Private test · Draft menu</p>
+      <p className="relative z-10 pb-6 text-center text-[11px] uppercase tracking-[0.3em] text-zinc-400">{t.privateTest}</p>
     </section>
 
-    <section className="mx-auto max-w-6xl px-5 py-14">
-      <p className="text-[11px] font-bold uppercase tracking-[0.35em]" style={{color:accent}}>Welcome to {restaurant.name}</p>
-      <h2 className="mt-2 font-serif text-3xl font-semibold text-white sm:text-4xl">{restaurant.subtitle}</h2>
-      <div className="mt-6 flex gap-3 overflow-x-auto pb-2 no-scrollbar">
-        {[`${food.length} dishes`,`${new Set(food.map(i=>i.category)).size} categories`,`${beverage.length} beverages`,'Prices in RM'].map(s=>
-          <span key={s} className="shrink-0 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold text-zinc-200">{s}</span>)}
+    <section id="menu" className="mx-auto max-w-6xl scroll-mt-4 px-4 pb-16 pt-6 sm:px-5 lg:flex lg:max-w-[1440px] lg:gap-10 lg:px-10">
+      <aside className="sticky top-0 hidden h-dvh w-72 shrink-0 flex-col overflow-y-auto py-8 pe-2 lg:flex">
+        <p className="font-serif text-2xl font-bold text-white">{restaurant.name}</p>
+        <p className="mt-1 text-xs text-zinc-400">{restaurant.cuisine}</p>
+        <p className="mt-8 text-[11px] font-black uppercase tracking-[0.35em]" style={{color:accent}}>{t.menu}</p>
+        <div className="mt-4 flex gap-5 border-b border-white/10 pb-3">
+          {([['food',t.foodMenu],['beverage',t.beverageMenu]] as const).map(([tp,label])=>(
+            <button key={tp} onClick={()=>setType(tp)} className="border-b-2 pb-2 text-sm font-bold" style={type===tp?{borderColor:accent,color:accent}:{borderColor:'transparent',color:'#d4d4d8'}}>{label}</button>))}
+        </div>
+        <nav className="mt-4 space-y-0.5">
+          {categories.map(c=>(
+            <button key={c} onClick={()=>jump(c)} className="block w-full rounded-xl px-3.5 py-2.5 text-left text-[15px] font-semibold transition hover:bg-white/5"
+              style={activeCat===c?{color:accent,background:`${accent}1f`}:{color:'#e4e4e7'}}>{catName(c)}</button>))}
+        </nav>
+        <button onClick={()=>setLanguageOpen(true)} className="mt-auto flex items-center gap-2 pt-8 text-sm font-semibold text-zinc-300"><Globe className="h-4 w-4"/> {lang==='en'?'English':lang==='tr'?'Türkçe':'العربية'}</button>
+      </aside>
+      <div className="min-w-0 flex-1">
+      <div className="hidden items-center gap-3 pb-2 pt-8 lg:flex">
+        <label className="relative flex-1">
+          <Search className="absolute start-4 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"/>
+          <input value={query} onChange={e=>setQuery(e.target.value)} placeholder={t.search} className="h-12 w-full rounded-full border border-white/15 bg-white/5 ps-11 pe-4 text-sm text-white placeholder:text-zinc-500 outline-none focus:border-white/40"/>
+        </label>
+        <button aria-label="Filter" onClick={()=>{setDraftAvoid(avoid);setFilterOpen(true);}} className="relative shrink-0 rounded-full border border-white/15 bg-white/5 p-3.5 text-white">
+          <SlidersHorizontal className="h-5 w-5"/>
+          {avoid.length>0 && <span className="absolute -end-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-black text-white" style={{background:accent}}>{avoid.length}</span>}
+        </button>
       </div>
-      <h3 className="mt-10 flex items-center gap-2 font-serif text-2xl text-white"><Sparkles className="h-5 w-5" style={{color:accent}}/> Signature dishes</h3>
-      <div className="mt-4 flex snap-x gap-4 overflow-x-auto pb-2 no-scrollbar">
-        {food.filter(i=>i.signature).slice(0,8).map(d=>(
-          <button key={d.id} onClick={()=>setSelected(d)} className="w-56 shrink-0 snap-start overflow-hidden rounded-3xl bg-zinc-900 text-left shadow-xl">
-            {d.imageUrl && <Image src={d.imageUrl} alt="" width={448} height={300} loading="lazy" className="h-36 w-full object-cover"/>}
-            <div className="p-4"><p className="line-clamp-2 font-semibold text-white">{d.name}</p>
-            {d.priceLabel && <p className="mt-1 font-bold" style={{color:accent}}>{d.priceLabel}</p>}</div>
-          </button>))}
-      </div>
-    </section>
-
-    <section id="menu" className="mx-auto max-w-6xl scroll-mt-4 px-4 pb-16 sm:px-5">
-      <div className="sticky top-0 z-30 -mx-4 px-4 py-3 backdrop-blur-xl sm:-mx-5 sm:px-5" style={{background:`${restaurant.deep}e6`}}>
+      <div className="sticky top-0 z-30 -mx-4 px-4 py-3 backdrop-blur-xl sm:-mx-5 sm:px-5 lg:hidden" style={{background:`${restaurant.deep}e6`}}>
         <Tabs value={type} onValueChange={v=>setType(v as 'food'|'beverage')}>
           <TabsList className="w-full justify-start gap-6 rounded-none bg-transparent p-0">
-            <TabsTrigger value="food" className="rounded-none border-b-2 border-transparent px-1 pb-2.5 text-sm normal-case tracking-normal data-[state=active]:bg-transparent" style={type==='food'?{borderColor:accent,color:accent}:{}}>Food Menu</TabsTrigger>
-            <TabsTrigger value="beverage" className="rounded-none border-b-2 border-transparent px-1 pb-2.5 text-sm normal-case tracking-normal data-[state=active]:bg-transparent" style={type==='beverage'?{borderColor:accent,color:accent}:{}}>Beverage Menu</TabsTrigger>
+            <TabsTrigger value="food" className="rounded-none border-b-2 border-transparent px-1 pb-2.5 text-sm normal-case tracking-normal data-[state=active]:bg-transparent" style={type==='food'?{borderColor:accent,color:accent}:{}}>{t.foodMenu}</TabsTrigger>
+            <TabsTrigger value="beverage" className="rounded-none border-b-2 border-transparent px-1 pb-2.5 text-sm normal-case tracking-normal data-[state=active]:bg-transparent" style={type==='beverage'?{borderColor:accent,color:accent}:{}}>{t.beverageMenu}</TabsTrigger>
           </TabsList>
         </Tabs>
         <div className="mt-3 flex items-center gap-2">
           <label className="relative flex-1">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"/>
-            <input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search dishes…" className="h-11 w-full rounded-full border border-white/15 bg-white/5 pl-9 pr-3 text-sm text-white placeholder:text-zinc-500 outline-none focus:border-white/40"/>
+            <input value={query} onChange={e=>setQuery(e.target.value)} placeholder={t.search} className="h-11 w-full rounded-full border border-white/15 bg-white/5 pl-9 pr-3 text-sm text-white placeholder:text-zinc-500 outline-none focus:border-white/40"/>
           </label>
           <button aria-label="Filter by ingredients you avoid" onClick={()=>{setDraftAvoid(avoid);setFilterOpen(true);}}
             className="relative shrink-0 rounded-full border border-white/15 bg-white/5 p-3 text-white">
@@ -150,30 +171,30 @@ export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { rest
               <span className="block overflow-hidden rounded-2xl border-2" style={{borderColor:activeCat===t.name?accent:'transparent'}}>
                 {t.image && <Image src={t.image} alt="" width={160} height={160} loading="lazy" className="aspect-square w-full object-cover"/>}
               </span>
-              <span className={cn('mt-1.5 block truncate text-[11px] font-semibold',activeCat===t.name?'text-white':'text-zinc-400')}>{t.name}</span>
+              <span className={cn('mt-1.5 block truncate text-[11px] font-semibold',activeCat===t.name?'text-white':'text-zinc-400')}>{catName(t.name)}</span>
               <span className="mx-auto mt-1 block h-0.5 w-8 rounded" style={{background:activeCat===t.name?accent:'transparent'}}/>
             </button>))}
         </div>
         <div className="mt-3 flex gap-2 overflow-x-auto pb-1 no-scrollbar">
           {categories.map(c=>(
             <button key={c} onClick={()=>jump(c)} className={cn('shrink-0 rounded-full border px-4 py-2 text-xs font-bold transition',activeCat===c?'text-white':'border-white/25 text-zinc-200')}
-              style={activeCat===c?{background:accent,borderColor:accent}:{}}>{c}</button>))}
+              style={activeCat===c?{background:accent,borderColor:accent}:{}}>{catName(c)}</button>))}
         </div>
       </div>
 
-      {shownGroups.length===0 && <p className="py-16 text-center text-zinc-400">No dishes match your search.</p>}
+      {shownGroups.length===0 && <p className="py-16 text-center text-zinc-400">{t.noMatch}</p>}
       {shownGroups.map(g=>(
         <div key={g.name} id={'cat-'+g.name.replace(/[^a-z0-9]+/gi,'-')} data-cat={g.name} className="scroll-mt-36 pt-10">
-          <h3 className="font-serif text-2xl font-semibold text-white sm:text-3xl">{g.name}</h3>
+          <h3 className="font-serif text-2xl font-semibold text-white sm:text-3xl">{catName(g.name)}</h3>
           <div className="mt-2 h-0.5 w-14 rounded" style={{background:accent}}/>
           <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
             {g.dishes.map(d=>(
-              <button key={d.id} onClick={()=>setSelected(d)} className="group overflow-hidden rounded-3xl bg-zinc-900/90 text-left shadow-lg ring-1 ring-white/5 transition hover:-translate-y-0.5">
-                <div className="relative">
-                  {d.imageUrl && <Image src={d.imageUrl} alt="" width={600} height={420} loading="lazy" sizes="(max-width:640px) 50vw, 25vw" className="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-105"/>}
-                  {d.signature && <Badge className="absolute left-2 top-2 text-[10px] font-black uppercase tracking-wider text-white" style={{background:accent}}>Signature</Badge>}
+              <button key={d.id} onClick={()=>setSelected(d)} className="group overflow-hidden rounded-3xl bg-zinc-900/90 text-start shadow-lg ring-1 ring-white/5 transition hover:-translate-y-0.5 lg:flex lg:flex-row-reverse lg:items-stretch">
+                <div className="relative lg:w-32 lg:shrink-0">
+                  {d.imageUrl && <Image src={d.imageUrl} alt="" width={600} height={420} loading="lazy" sizes="(max-width:640px) 50vw, 25vw" className="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-105 lg:aspect-auto lg:h-full lg:min-h-32"/>}
+                  {d.signature && <Badge className="absolute start-2 top-2 text-[10px] font-black uppercase tracking-wider text-white" style={{background:accent}}>{t.signature}</Badge>}
                 </div>
-                <div className="p-3.5 sm:p-4">
+                <div className="p-3.5 sm:p-4 lg:flex-1">
                   <p className="line-clamp-2 min-h-10 font-semibold leading-snug text-white">{d.name}</p>
                   <p className="mt-1 line-clamp-2 hidden text-xs text-zinc-400 sm:block">{d.description}</p>
                   {d.priceLabel && <p className="mt-2 font-extrabold" style={{color:accent}}>{d.priceLabel}</p>}
@@ -182,21 +203,22 @@ export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { rest
           </div>
         </div>))}
       {!query && !avoid.length && visibleCats<grouped.length && (
-        <button onClick={()=>setVisibleCats(grouped.length)} className="mx-auto mt-10 block rounded-full border border-white/25 px-6 py-3 text-sm font-bold text-white">Show the full menu</button>)}
+        <button onClick={()=>setVisibleCats(grouped.length)} className="mx-auto mt-10 block rounded-full border border-white/25 px-6 py-3 text-sm font-bold text-white">{t.showFull}</button>)}
+      </div>
     </section>
 
     <section className="border-t border-white/10 py-14">
       <div className="mx-auto flex max-w-md flex-col items-center px-5 text-center">
         <QrCode className="h-6 w-6" style={{color:accent}}/>
-        <h3 className="mt-2 font-serif text-2xl text-white">Scan for Menu</h3>
+        <h3 className="mt-2 font-serif text-2xl text-white">{t.scan}</h3>
         <p className="mt-1 text-sm text-zinc-400">{restaurant.name} · Johor Bahru</p>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={qrDataUrl} alt={`QR code for ${restaurant.name} menu`} className="mt-5 w-44 rounded-3xl bg-white p-3"/>
-        <p className="mt-4 text-xs text-zinc-500">Private test menu. Reference photos — final photos coming before go-live.</p>
+        <p className="mt-4 text-xs text-zinc-500">{t.refPhotos}</p>
       </div>
     </section>
     <footer className="border-t border-white/10 py-8 text-center text-xs text-zinc-500">
-      {restaurant.name} · Johor Bahru · Sister restaurants: Singgah Selalu · Bundoo Khan · Al Tarbouch
+      {restaurant.name} · Johor Bahru · {t.sister}: Singgah Selalu · Bundoo Khan · Al Tarbouch
     </footer>
 
     {showTop && <button aria-label="Back to top" onClick={()=>window.scrollTo({top:0,behavior:'smooth'})}
@@ -205,11 +227,11 @@ export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { rest
     <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
       <SheetContent side="bottom" className="mx-auto max-w-lg pb-10">
         <div className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-white/20"/>
-        <SheetTitle>Select a Menu</SheetTitle>
+        <SheetTitle>{t.selectMenu}</SheetTitle>
         <SheetDescription>{restaurant.name} · Johor Bahru</SheetDescription>
-        {([['food','Food Menu',food.length],['beverage','Beverage Menu',beverage.length]] as const).map(([t,label,count])=>(
-          <button key={t} onClick={()=>choose(t)} className="mt-3 flex w-full items-center justify-between rounded-2xl border border-white/10 bg-white/5 px-5 py-4 text-left transition hover:bg-white/10">
-            <span><span className="block font-semibold text-white">{label}</span><span className="text-xs text-zinc-400">{count} items · prices in RM</span></span>
+        {([['food',t.foodMenu,food.length],['beverage',t.beverageMenu,beverage.length]] as const).map(([tp,label,count])=>(
+          <button key={tp} onClick={()=>choose(tp)} className="mt-3 flex w-full items-center justify-between rounded-2xl border border-white/10 bg-white/5 px-5 py-4 text-left transition hover:bg-white/10">
+            <span><span className="block font-semibold text-white">{label}</span><span className="text-xs text-zinc-400">{count} {t.items}</span></span>
             <ChevronRight className="h-5 w-5" style={{color:accent}}/>
           </button>))}
       </SheetContent>
@@ -222,20 +244,20 @@ export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { rest
         <SheetDescription>{restaurant.cuisine}</SheetDescription>
         <nav className="mt-8 space-y-1 text-[15px] font-semibold text-zinc-100">
           <button className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left hover:bg-white/10" onClick={()=>{setDrawerOpen(false);setLanguageOpen(true);}}>
-            <Globe className="h-5 w-5"/> Language (EN) <ChevronRight className="ml-auto h-4 w-4 text-zinc-500"/></button>
+            <Globe className="h-5 w-5"/> {t.language} ({lang.toUpperCase()}) <ChevronRight className="ml-auto h-4 w-4 text-zinc-500"/></button>
           <button className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left hover:bg-white/10" onClick={()=>{setDrawerOpen(false);setResStep(1);setResDone(false);setResOpen(true);}}>
-            <CalendarCheck className="h-5 w-5"/> Make a Reservation</button>
-          <button className="block w-full rounded-xl px-3 py-3 text-left hover:bg-white/10" onClick={()=>{setDrawerOpen(false);choose('food');}}>Food Menu</button>
-          <button className="block w-full rounded-xl px-3 py-3 text-left hover:bg-white/10" onClick={()=>{setDrawerOpen(false);choose('beverage');}}>Beverage Menu</button>
+            <CalendarCheck className="h-5 w-5"/> {t.reservation}</button>
+          <button className="block w-full rounded-xl px-3 py-3 text-left hover:bg-white/10" onClick={()=>{setDrawerOpen(false);choose('food');}}>{t.foodMenu}</button>
+          <button className="block w-full rounded-xl px-3 py-3 text-left hover:bg-white/10" onClick={()=>{setDrawerOpen(false);choose('beverage');}}>{t.beverageMenu}</button>
           <button className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left hover:bg-white/10" onClick={()=>{setDrawerOpen(false);setPrivacyOpen(true);}}>
-            <ShieldCheck className="h-5 w-5"/> Privacy Settings</button>
+            <ShieldCheck className="h-5 w-5"/> {t.privacy}</button>
         </nav>
         <div className="mt-auto text-sm leading-relaxed text-zinc-300">
           <p className="font-semibold text-white">{restaurant.name}</p>
           Johor Bahru, Malaysia<br/>
-          <span className="text-zinc-500">Sister restaurants: Singgah Selalu · Bundoo Khan · Al Tarbouch</span>
-          <span className="mt-4 flex items-center gap-2 text-zinc-500"><Instagram className="h-5 w-5"/> Instagram — coming soon</span>
-          <span className="mt-2 block text-xs text-zinc-600">Private test · Draft menu</span>
+          <span className="text-zinc-500">{t.sister}: Singgah Selalu · Bundoo Khan · Al Tarbouch</span>
+          <span className="mt-4 flex items-center gap-2 text-zinc-500"><Instagram className="h-5 w-5"/> {t.comingSoon}</span>
+          <span className="mt-2 block text-xs text-zinc-600">{t.privateTest}</span>
         </div>
       </SheetContent>
     </Sheet>
@@ -245,7 +267,7 @@ export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { rest
         {selected && <>
           {selected.imageUrl && <Image src={selected.imageUrl} alt="" width={900} height={560} className="h-60 w-full object-cover"/>}
           <div className="p-6 pb-10">
-            <p className="text-[11px] font-bold uppercase tracking-[0.25em]" style={{color:accent}}>{selected.category} · No. {selected.number}</p>
+            <p className="text-[11px] font-bold uppercase tracking-[0.25em]" style={{color:accent}}>{catName(selected.category)} · No. {selected.number}</p>
             <SheetTitle className="mt-2 text-3xl">{selected.name}</SheetTitle>
             <SheetDescription className="mt-2 leading-relaxed text-zinc-300">{selected.description}</SheetDescription>
             {selected.priceLabel && <p className="mt-4 text-2xl font-extrabold" style={{color:accent}}>{selected.priceLabel}</p>}
@@ -257,10 +279,10 @@ export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { rest
     <Sheet open={filterOpen} onOpenChange={setFilterOpen}>
       <SheetContent side="bottom" className="mx-auto max-w-lg pb-10">
         <div className="flex items-center justify-between">
-          <SheetTitle>Filter</SheetTitle>
-          <button className="text-sm font-semibold" style={{color:accent}} onClick={()=>setDraftAvoid([])}>Clear All</button>
+          <SheetTitle>{t.filter}</SheetTitle>
+          <button className="text-sm font-semibold" style={{color:accent}} onClick={()=>setDraftAvoid([])}>{t.clearAll}</button>
         </div>
-        <SheetDescription className="mt-1">Ingredients you avoid — dishes mentioning these in their name or description will be hidden. Based on menu wording only, not certified allergen information.</SheetDescription>
+        <SheetDescription className="mt-1">{t.avoid} — {t.filterNote}</SheetDescription>
         <div className="mt-5 space-y-1">
           {Object.keys(AVOID).map(name=>{
             const on=draftAvoid.includes(name);
@@ -270,28 +292,26 @@ export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { rest
                 {on && <Check className="h-4 w-4 text-white"/>}</span>{name}</button>;})}
         </div>
         <button onClick={()=>{setAvoid(draftAvoid);setFilterOpen(false);}}
-          className="mt-6 w-full rounded-full py-4 font-black uppercase tracking-widest text-white" style={{background:accent}}>Filter</button>
+          className="mt-6 w-full rounded-full py-4 font-black uppercase tracking-widest text-white" style={{background:accent}}>{t.filter}</button>
       </SheetContent>
     </Sheet>
 
     <Sheet open={languageOpen} onOpenChange={setLanguageOpen}>
       <SheetContent side="bottom" className="mx-auto max-w-lg pb-10">
-        <SheetTitle>Select Language</SheetTitle>
+        <SheetTitle>{t.selectLanguage}</SheetTitle>
         <div className="mt-5 space-y-1 text-[15px] font-semibold text-white">
-          <p className="flex items-center justify-between rounded-2xl bg-white/5 px-4 py-3.5">English <Check className="h-5 w-5" style={{color:accent}}/></p>
-          <p className="flex items-center justify-between rounded-2xl px-4 py-3.5 text-zinc-400">العربية <span className="text-xs font-bold uppercase tracking-wider">Soon</span></p>
-          <p className="flex items-center justify-between rounded-2xl px-4 py-3.5 text-zinc-400">Türkçe <span className="text-xs font-bold uppercase tracking-wider">Soon</span></p>
+          {([['en','English'],['tr','Türkçe'],['ar','العربية']] as [Lang,string][]).map(([l,label])=>(
+            <button key={l} onClick={()=>chooseLang(l)} className="flex w-full items-center justify-between rounded-2xl px-4 py-3.5 text-left hover:bg-white/10" style={lang===l?{background:'rgba(255,255,255,0.08)'}:{}}>
+              {label}{lang===l && <Check className="h-5 w-5" style={{color:accent}}/>}</button>))}
         </div>
       </SheetContent>
     </Sheet>
 
     <Sheet open={privacyOpen} onOpenChange={setPrivacyOpen}>
       <SheetContent side="bottom" className="mx-auto max-w-lg pb-10">
-        <SheetTitle>Privacy Settings</SheetTitle>
+        <SheetTitle>{t.privacy}</SheetTitle>
         <SheetDescription className="mt-3 leading-relaxed">
-          This is a private test menu. We do not track you, set advertising
-          cookies, or ask for an account. Reservation requests you send are
-          used only to arrange your table.
+          {t.privacyText}
         </SheetDescription>
       </SheetContent>
     </Sheet>
@@ -300,37 +320,37 @@ export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { rest
       <SheetContent side="bottom" className="mx-auto max-h-[94dvh] max-w-lg overflow-y-auto pb-10">
         {resDone ? <div className="py-8 text-center">
           <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full" style={{background:accent}}><Check className="h-8 w-8 text-white"/></span>
-          <SheetTitle className="mt-5">Request received</SheetTitle>
-          <SheetDescription className="mt-2">Thank you, {resForm.name}. Table for {party} at {restaurant.name} on {resForm.date} at {resForm.time}. We will confirm shortly.</SheetDescription>
-          <button onClick={()=>setResOpen(false)} className="mt-7 w-full rounded-full py-4 font-black uppercase tracking-widest text-white" style={{background:accent}}>Done</button>
+          <SheetTitle className="mt-5">{t.received}</SheetTitle>
+          <SheetDescription className="mt-2">Thank you, {resForm.name}. {t.tableFor} {party} at {restaurant.name} on {resForm.date} at {resForm.time}. {t.confirm}</SheetDescription>
+          <button onClick={()=>setResOpen(false)} className="mt-7 w-full rounded-full py-4 font-black uppercase tracking-widest text-white" style={{background:accent}}>{t.done}</button>
         </div> : resStep===1 ? <>
-          <SheetTitle>Make a Reservation</SheetTitle>
-          <SheetDescription className="mt-1">{restaurant.name} · Johor Bahru — how many guests?</SheetDescription>
+          <SheetTitle>{t.reservation}</SheetTitle>
+          <SheetDescription className="mt-1">{restaurant.name} · Johor Bahru — {t.guests}</SheetDescription>
           <div className="mt-6 grid grid-cols-5 gap-2.5">
             {Array.from({length:30},(_,i)=>i+1).map(n=>(
               <button key={n} onClick={()=>setParty(n)}
                 className="rounded-2xl border py-3.5 font-bold text-white transition"
                 style={party===n?{borderColor:accent,background:`${accent}26`,color:accent}:{borderColor:'rgba(255,255,255,0.15)'}}>{n===30?'30+':n}</button>))}
           </div>
-          <button onClick={()=>setResStep(2)} className="mt-7 w-full rounded-full py-4 font-black uppercase tracking-widest text-white" style={{background:accent}}>Next</button>
+          <button onClick={()=>setResStep(2)} className="mt-7 w-full rounded-full py-4 font-black uppercase tracking-widest text-white" style={{background:accent}}>{t.next}</button>
         </> : <>
-          <SheetTitle>Your details</SheetTitle>
-          <SheetDescription className="mt-1">Table for {party} · {restaurant.name}</SheetDescription>
+          <SheetTitle>{t.details}</SheetTitle>
+          <SheetDescription className="mt-1">{t.tableFor} {party} · {restaurant.name}</SheetDescription>
           <div className="mt-6 space-y-3">
-            <label className="block text-xs font-bold uppercase tracking-wider text-zinc-400">Date
+            <label className="block text-xs font-bold uppercase tracking-wider text-zinc-400">{t.date}
               <input type="date" value={resForm.date} onChange={e=>setResForm({...resForm,date:e.target.value})} className="mt-1.5 h-12 w-full rounded-2xl border border-white/15 bg-white/5 px-4 text-white outline-none [color-scheme:dark]"/></label>
-            <label className="block text-xs font-bold uppercase tracking-wider text-zinc-400">Time
+            <label className="block text-xs font-bold uppercase tracking-wider text-zinc-400">{t.time}
               <input type="time" value={resForm.time} onChange={e=>setResForm({...resForm,time:e.target.value})} className="mt-1.5 h-12 w-full rounded-2xl border border-white/15 bg-white/5 px-4 text-white outline-none [color-scheme:dark]"/></label>
-            <label className="block text-xs font-bold uppercase tracking-wider text-zinc-400">Name
-              <input value={resForm.name} onChange={e=>setResForm({...resForm,name:e.target.value})} placeholder="Your name" className="mt-1.5 h-12 w-full rounded-2xl border border-white/15 bg-white/5 px-4 text-white outline-none placeholder:text-zinc-500"/></label>
-            <label className="block text-xs font-bold uppercase tracking-wider text-zinc-400">Phone
-              <input type="tel" value={resForm.phone} onChange={e=>setResForm({...resForm,phone:e.target.value})} placeholder="Phone number" className="mt-1.5 h-12 w-full rounded-2xl border border-white/15 bg-white/5 px-4 text-white outline-none placeholder:text-zinc-500"/></label>
+            <label className="block text-xs font-bold uppercase tracking-wider text-zinc-400">{t.name}
+              <input value={resForm.name} onChange={e=>setResForm({...resForm,name:e.target.value})} placeholder={t.yourName} className="mt-1.5 h-12 w-full rounded-2xl border border-white/15 bg-white/5 px-4 text-white outline-none placeholder:text-zinc-500"/></label>
+            <label className="block text-xs font-bold uppercase tracking-wider text-zinc-400">{t.phone}
+              <input type="tel" value={resForm.phone} onChange={e=>setResForm({...resForm,phone:e.target.value})} placeholder={t.phoneNumber} className="mt-1.5 h-12 w-full rounded-2xl border border-white/15 bg-white/5 px-4 text-white outline-none placeholder:text-zinc-500"/></label>
           </div>
           {resError && <p className="mt-3 text-sm font-semibold text-red-400">{resError}</p>}
           <div className="mt-7 flex gap-3">
-            <button onClick={()=>setResStep(1)} className="rounded-full border border-white/25 px-6 py-4 font-bold text-white">Back</button>
+            <button onClick={()=>setResStep(1)} className="rounded-full border border-white/25 px-6 py-4 font-bold text-white">{t.back}</button>
             <button disabled={resBusy||!resForm.date||!resForm.time||!resForm.name.trim()||!resForm.phone.trim()} onClick={submitReservation}
-              className="flex-1 rounded-full py-4 font-black uppercase tracking-widest text-white disabled:opacity-40" style={{background:accent}}>{resBusy?'Sending…':'Request table'}</button>
+              className="flex-1 rounded-full py-4 font-black uppercase tracking-widest text-white disabled:opacity-40" style={{background:accent}}>{resBusy?t.sending:t.requestTable}</button>
           </div>
         </>}
       </SheetContent>
