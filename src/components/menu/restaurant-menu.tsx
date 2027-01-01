@@ -175,6 +175,10 @@ export function RestaurantMenu({ restaurant, food, beverage }: { restaurant:Rest
           <SlidersHorizontal className="h-5 w-5"/>
           {avoid.length>0 && <span className="absolute -end-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-black text-white" style={{background:accent}}>{avoid.length}</span>}
         </button>
+        <div aria-label="Cards per row" className="flex shrink-0 items-center gap-1 rounded-full border p-1" style={{borderColor:mode==='day'?'#d6d3d1':'rgba(255,255,255,.15)',background:mode==='day'?'#fff':'rgba(255,255,255,.05)'}}>
+          {([1,2,3] as const).map(c=>{const Icon=c===1?Square:c===2?Columns2:Columns3;return(
+            <button key={c} aria-label={`${c} cards per row`} title={`${c} cards per row`} onClick={()=>chooseCols(c)} className="flex items-center gap-1 rounded-full px-2.5 py-2 text-xs font-black transition" style={cols===c?{background:accent,color:'#fff'}:{color:mode==='day'?'#44403c':'#d4d4d8'}}><Icon className="h-4 w-4"/>{c}</button>);})}
+        </div>
       </div>
       <div className="sticky top-[72px] z-30 -mx-4 px-4 py-3 backdrop-blur-xl sm:-mx-5 sm:px-5 lg:hidden" style={{background:mode==='day'?'#faf6eee6':`${restaurant.deep}e6`}}>
         <Tabs value={type} onValueChange={v=>setType(v as 'food'|'beverage')}>
@@ -198,10 +202,6 @@ export function RestaurantMenu({ restaurant, food, beverage }: { restaurant:Rest
         <div className="mt-3 flex items-center justify-end gap-1">
           <button aria-label="Grid view" data-mobile="1" onClick={()=>chooseView('grid')} className="rounded-full p-2 lg:hidden" style={view==='grid'?{background:accent,color:'#fff'}:{color:'#a1a1aa'}}><LayoutGrid className="h-5 w-5"/></button>
           <button aria-label="List view" onClick={()=>chooseView('list')} className="rounded-full p-2 lg:hidden" style={view==='list'?{background:accent,color:'#fff'}:{color:'#a1a1aa'}}><Rows3 className="h-5 w-5"/></button>
-          <span className="hidden items-center gap-1 lg:flex">
-            {([1,2,3] as const).map(c=>{const Icon=c===1?Square:c===2?Columns2:Columns3;return(
-              <button key={c} aria-label={`${c} cards per row`} title={`${c}`} onClick={()=>chooseCols(c)} className="rounded-full p-2" style={cols===c?{background:accent,color:'#fff'}:{color:'#a1a1aa'}}><Icon className="h-5 w-5"/></button>);})}
-          </span>
         </div>
         <div className="mt-1 flex gap-3 overflow-x-auto pb-1 no-scrollbar">
           {catTiles.map(t=>(
