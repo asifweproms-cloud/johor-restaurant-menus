@@ -121,7 +121,6 @@ export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { rest
         {restaurant.logoImage ? <Image src={restaurant.logoImage} alt={`${restaurant.name} logo`} width={160} height={100} className="max-h-20 w-auto rounded-2xl bg-[#f7f0e1] p-2.5 object-contain shadow-xl ring-1 ring-black/10"/> : <span className="font-serif text-xl font-bold text-white">{restaurant.name}</span>}
         <span className="flex items-center justify-end gap-2">
           <button aria-label="Toggle day night mode" onClick={toggleMode} className="rounded-full bg-black/40 p-2.5 text-white backdrop-blur">{mode==='night'?<Sun className="h-5 w-5"/>:<Moon className="h-5 w-5"/>}</button>
-          <button onClick={()=>setLanguageOpen(true)} className="flex items-center gap-1.5 rounded-full bg-black/40 px-3 py-2 text-xs font-semibold text-white backdrop-blur"><Globe className="h-3.5 w-3.5"/> {lang==='en'?'English':lang==='tr'?'Türkçe':'العربية'}</button>
           <button aria-label="Open menu drawer" onClick={()=>setDrawerOpen(true)} className="rounded-full bg-black/40 p-2.5 text-white backdrop-blur"><MenuIcon className="h-5 w-5"/></button>
         </span>
       </header>
@@ -140,7 +139,6 @@ export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { rest
       {restaurant.logoImage ? <Image src={restaurant.logoImage} alt={`${restaurant.name} logo`} width={140} height={80} className="max-h-14 w-auto rounded-xl bg-[#f7f0e1] p-2 object-contain shadow-lg ring-1 ring-black/10"/> : <span className="font-serif text-lg font-bold text-white">{restaurant.name}</span>}
       <span className="flex items-center justify-end gap-2">
         <button aria-label="Toggle day night mode" onClick={toggleMode} className="rounded-full bg-white/5 p-2.5 text-white ring-1 ring-white/15">{mode==='night'?<Sun className="h-5 w-5"/>:<Moon className="h-5 w-5"/>}</button>
-        <button onClick={()=>setLanguageOpen(true)} className="flex items-center gap-1.5 rounded-full bg-white/5 px-3 py-2 text-xs font-semibold text-white ring-1 ring-white/15"><Globe className="h-3.5 w-3.5"/> {lang==='en'?'English':lang==='tr'?'Türkçe':'العربية'}</button>
         <button aria-label="Open menu drawer" onClick={()=>setDrawerOpen(true)} className="rounded-full bg-white/5 p-2.5 text-white ring-1 ring-white/15"><MenuIcon className="h-5 w-5"/></button>
       </span>
     </header>
