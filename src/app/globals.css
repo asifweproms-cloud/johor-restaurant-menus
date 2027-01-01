@@ -34,3 +34,12 @@ html.day-mode [role=dialog] input,html.day-mode [role=dialog] select{color:#1c19
 .day-mode aside button{color:#292524}
 .day-mode p{color:inherit}
 .day-mode .line-clamp-2,.day-mode .line-clamp-3{color:#44403c!important}
+
+/* Polish pass */
+::selection{background:rgba(230,90,40,.35)}
+.dish-card{transition:background .25s ease,transform .3s ease,box-shadow .3s ease}
+.dish-card:hover{box-shadow:0 18px 44px rgba(0,0,0,.45)}
+.day-mode .dish-card:hover{box-shadow:0 18px 40px rgba(60,45,20,.16)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent,#e65a28);outline-offset:2px}
+html{scrollbar-width:thin;scrollbar-color:#3f3f46 transparent}
+.day-mode aside nav button:hover{background:rgba(0,0,0,.05)}

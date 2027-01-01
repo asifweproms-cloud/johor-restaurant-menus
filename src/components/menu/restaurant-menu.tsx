@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
-import { ArrowUp, CalendarCheck, Check, ChevronRight, Globe, Info, Instagram, Menu as MenuIcon, QrCode, Search, ShieldCheck, SlidersHorizontal, Sun, Moon, X, LayoutGrid, Rows3, Square, Columns2, Columns3 } from 'lucide-react';
+import { ArrowUp, CalendarCheck, Check, ChevronRight, Globe, Info, Instagram, Menu as MenuIcon, QrCode, Search, ShieldCheck, SlidersHorizontal, Sun, Moon, X, LayoutGrid, Rows3, Columns2, Columns3 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { motion } from 'framer-motion';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -35,13 +35,13 @@ const TAGLINE:Record<string,Record<Lang,string>>={
  'bundoo-khan':{en:'Pakistani & Indian Royal Fine Dining · Since 1948',tr:'Pakistan ve Hint Kraliyet Mutfağı · 1948’den beri',ar:'مطبخ باكستاني وهندي ملكي · منذ 1948'},
  'al-tarbouch':{en:'Turkish & Middle Eastern Fine Dining',tr:'Türk ve Orta Doğu Mutfağı',ar:'مطبخ تركي وشرق أوسطي فاخر'},
 };
-export function RestaurantMenu({ restaurant, food, beverage }: { restaurant:RestaurantInfo; food:Dish[]; beverage:Dish[]; qrDataUrl:string }) {
+export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { restaurant:RestaurantInfo; food:Dish[]; beverage:Dish[]; qrDataUrl:string }) {
   const [lang,setLang]=useState<Lang>('en');
   const [mode,setMode]=useState<'day'|'night'>('night');
   const [view,setView]=useState<'grid'|'list'>('grid');
-  const [cols,setCols]=useState<1|2|3>(3);
-  const chooseCols=(c:1|2|3)=>{setCols(c);try{localStorage.setItem('menu-cols',String(c));}catch{}};
-  useEffect(()=>{try{const c=localStorage.getItem('menu-cols');if(c==='1'||c==='2'||c==='3')setCols(Number(c) as 1|2|3);}catch{}},[]);
+  const [cols,setCols]=useState<2|3>(3);
+  const chooseCols=(c:2|3)=>{setCols(c);try{localStorage.setItem('menu-cols',String(c));}catch{}};
+  useEffect(()=>{try{const c=localStorage.getItem('menu-cols');if(c==='2'||c==='3')setCols(Number(c) as 2|3);}catch{}},[]);
   const chooseView=(v:'grid'|'list')=>{setView(v);try{localStorage.setItem('menu-view',v);}catch{}};
   useEffect(()=>{try{const v=localStorage.getItem('menu-view');if(v==='grid'||v==='list')setView(v);}catch{}},[]);
   const toggleMode=()=>{const m=mode==='night'?'day':'night';setMode(m);try{localStorage.setItem('menu-mode',m);}catch{}};
@@ -141,24 +141,24 @@ export function RestaurantMenu({ restaurant, food, beverage }: { restaurant:Rest
     </section>}
 
     {menuRevealed && <>
-    <header className="sticky top-0 z-40 grid grid-cols-[1fr_auto_1fr] items-center px-4 py-3 backdrop-blur-xl" style={{background:mode==='day'?'#faf6eef2':`${restaurant.deep}f2`}}>
+    <header className="sticky top-0 z-40 grid grid-cols-[1fr_auto_1fr] items-center border-b border-white/10 px-4 py-2 backdrop-blur-xl" style={{background:mode==='day'?'#faf6eef2':`${restaurant.deep}f2`}}>
       <span/>
-      {restaurant.logoImage ? <Image src={restaurant.logoImage} alt={`${restaurant.name} logo`} width={140} height={80} className="max-h-14 w-auto rounded-xl bg-[#f7f0e1] p-2 object-contain shadow-lg ring-1 ring-black/10"/> : <span className="font-sans tracking-tight text-lg font-bold text-white">{restaurant.name}</span>}
+      {restaurant.logoImage ? <Image src={restaurant.logoImage} alt={`${restaurant.name} logo`} width={140} height={80} className="max-h-12 w-auto rounded-xl bg-[#f7f0e1] p-1.5 object-contain shadow-lg ring-1 ring-black/10"/> : <span className="font-sans tracking-tight text-lg font-bold text-white">{restaurant.name}</span>}
       <span className="flex items-center justify-end gap-2">
         <button aria-label="Toggle day night mode" onClick={toggleMode} className="rounded-full bg-white/5 p-2.5 text-white ring-1 ring-white/15">{mode==='night'?<Sun className="h-5 w-5"/>:<Moon className="h-5 w-5"/>}</button>
         <button aria-label="Open menu drawer" onClick={()=>setDrawerOpen(true)} className="rounded-full bg-white/5 p-2.5 text-white ring-1 ring-white/15"><MenuIcon className="h-5 w-5"/></button>
       </span>
     </header>
-    <section id="menu" className="mx-auto max-w-6xl scroll-mt-4 px-4 pb-16 pt-6 sm:px-5 lg:flex lg:max-w-[1680px] lg:gap-8 lg:px-8">
-      <aside className="sticky top-[76px] hidden h-[calc(100dvh-76px)] w-[300px] shrink-0 flex-col overflow-y-auto py-10 pe-2 lg:flex">
-        <p className="text-4xl font-extrabold leading-[1.05] tracking-tight text-white">{restaurant.name}</p>
+    <section id="menu" className="mx-auto max-w-6xl scroll-mt-4 px-4 pb-16 pt-6 sm:px-5 lg:flex lg:max-w-[1560px] lg:gap-12 lg:px-10 lg:pt-9">
+      <aside className="no-scrollbar sticky top-[64px] hidden h-[calc(100dvh-64px)] w-[272px] shrink-0 flex-col overflow-y-auto pb-8 pe-1 pt-1 lg:flex">
+        <p className="text-[32px] font-extrabold leading-[1.08] tracking-tight text-white">{restaurant.name}</p>
         <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
           <button onClick={()=>setInfoOpen(true)} className="flex items-center gap-1.5 text-sm font-semibold" style={{color:accent}}><Info className="h-4 w-4"/>{lang==='tr'?'Daha Fazla Bilgi':lang==='ar'?'مزيد من المعلومات':'More Info'}</button>
           <button onClick={()=>{setResStep(1);setResDone(false);setResOpen(true);}} className="flex items-center gap-1.5 text-sm font-semibold" style={{color:accent}}><CalendarCheck className="h-4 w-4"/>{t.reservation}</button>
         </div>
-        <h2 className="mt-12 text-xl font-bold tracking-tight text-white">{type==='food'?t.foodMenu:t.beverageMenu}</h2>
+        <h2 className="mt-9 text-lg font-bold tracking-tight text-white">{type==='food'?t.foodMenu:t.beverageMenu}</h2>
         <p className="mt-1 text-sm text-zinc-400">{tagline}</p>
-        <div className="mt-6 flex gap-6">
+        <div className="mt-5 flex gap-6">
           {([['food',t.foodMenu],['beverage',t.beverageMenu]] as const).map(([tp,label])=>(
             <button key={tp} onClick={()=>setType(tp)} className="border-b-2 pb-2.5 text-[15px] font-semibold" style={type===tp?{borderColor:accent,color:accent}:{borderColor:'transparent',color:mode==='day'?'#44403c':'#a1a1aa'}}>{label}</button>))}
         </div>
@@ -178,12 +178,18 @@ export function RestaurantMenu({ restaurant, food, beverage }: { restaurant:Rest
             <button key={c} onClick={()=>jump(c)} className="block w-full rounded-lg px-3.5 py-2.5 text-left text-[15px] font-medium transition hover:bg-white/5"
               style={activeCat===c?{color:accent,background:`${accent}1f`,fontWeight:700}:{color:mode==='day'?'#292524':'#e4e4e7'}}>{catName(c)}</button>))}
         </nav>
-        <button onClick={()=>setLanguageOpen(true)} className="mt-auto flex items-center gap-2 pt-8 text-sm font-semibold text-zinc-300"><Globe className="h-4 w-4"/> {lang==='en'?'English':lang==='tr'?'Türkçe':'العربية'}</button>
+        <div className="mt-auto flex items-center gap-3 pt-8">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={qrDataUrl} alt={`${restaurant.name} menu QR code`} className="h-16 w-16 shrink-0 rounded-lg bg-white p-1"/>
+          <span className="text-xs leading-relaxed text-zinc-400"><span className="flex items-center gap-1.5 text-sm font-bold text-white"><QrCode className="h-4 w-4" style={{color:accent}}/>{t.scan}</span>{restaurant.name}</span>
+        </div>
+        <button onClick={()=>setLanguageOpen(true)} className="flex items-center gap-2 pt-5 text-sm font-semibold text-zinc-300"><Globe className="h-4 w-4"/> {lang==='en'?'English':lang==='tr'?'Türkçe':'العربية'}</button>
       </aside>
       <div className="min-w-0 flex-1">
-      <div className="hidden items-center justify-end gap-3 pb-2 lg:flex lg:pt-[196px]">
+      <div className="hidden items-center justify-between gap-4 border-b border-white/10 pb-4 lg:flex">
+        <p className="text-sm font-semibold text-zinc-400">{type==='food'?t.foodMenu:t.beverageMenu} <span className="mx-1 opacity-50">·</span> {items.length} {t.items}</p>
         <div aria-label="Cards per row" className="flex shrink-0 items-center gap-1 rounded-full border p-1" style={{borderColor:mode==='day'?'#d6d3d1':'rgba(255,255,255,.15)',background:mode==='day'?'#fff':'rgba(255,255,255,.05)'}}>
-          {([1,2,3] as const).map(c=>{const Icon=c===1?Square:c===2?Columns2:Columns3;return(
+          {([2,3] as const).map(c=>{const Icon=c===2?Columns2:Columns3;return(
             <button key={c} aria-label={`${c} cards per row`} title={`${c} cards per row`} onClick={()=>chooseCols(c)} className="flex items-center gap-1 rounded-full px-2.5 py-2 text-xs font-black transition" style={cols===c?{background:accent,color:'#fff'}:{color:mode==='day'?'#44403c':'#d4d4d8'}}><Icon className="h-4 w-4"/>{c}</button>);})}
         </div>
       </div>
@@ -229,15 +235,15 @@ export function RestaurantMenu({ restaurant, food, beverage }: { restaurant:Rest
 
       {shownGroups.length===0 && <div className="py-16 text-center"><p className="text-zinc-400">{t.noMatch}</p>{query && <button onClick={()=>setQuery('')} className="mt-4 rounded-full border border-white/25 px-5 py-2.5 text-sm font-bold text-white">{t.clearAll}</button>}</div>}
       {searching && filtered.length>0 && <p className="pt-6 text-sm text-zinc-400">{filtered.length} {t.items.split('·')[0]}</p>}
-      {shownGroups.map(g=>(
-        <div key={g.name} id={'cat-'+g.name.replace(/[^a-z0-9]+/gi,'-')} data-cat={g.name} className="scroll-mt-36 pt-10">
-          <h3 className="font-sans text-2xl font-bold tracking-tight text-white sm:text-[28px]">{catName(g.name)}</h3>
+      {shownGroups.map((g,gi)=>(
+        <div key={g.name} id={'cat-'+g.name.replace(/[^a-z0-9]+/gi,'-')} data-cat={g.name} className={`scroll-mt-24 pt-10 ${gi===0?'lg:pt-7':'lg:pt-14'}`}>
+          <div className="flex items-end justify-between gap-4"><h3 className="font-sans text-2xl font-bold tracking-tight text-white sm:text-[28px]">{catName(g.name)}</h3><span className="hidden pb-1 text-xs font-semibold uppercase tracking-wider text-zinc-500 lg:block">{g.dishes.length} {t.items.split('·')[0]}</span></div>
           <div className="mt-2 h-0.5 w-14 rounded" style={{background:accent}}/>
-          <div className={`mt-6 grid gap-3 sm:gap-5 lg:gap-6 ${cols===1?'lg:grid-cols-1':cols===2?'lg:grid-cols-2':'lg:grid-cols-3'} ${view==='list'?'grid-cols-1':'grid-cols-2'}`}>
+          <div className={`mt-6 grid gap-3 sm:gap-5 lg:mt-7 lg:gap-5 ${cols===2?'lg:grid-cols-2':'lg:grid-cols-3'} ${view==='list'?'grid-cols-1':'grid-cols-2'}`}>
             {g.dishes.map(d=>(
-              <button key={d.id} onClick={()=>setSelected(d)} className={`group dish-card overflow-hidden rounded-none text-start transition lg:flex lg:flex-col ${view==='list'?'flex flex-row-reverse items-stretch':''}`}>
+              <button key={d.id} onClick={()=>setSelected(d)} className={`group dish-card overflow-hidden rounded-none text-start transition duration-300 lg:flex lg:flex-col lg:hover:-translate-y-1 ${view==='list'?'flex flex-row-reverse items-stretch':''}`}>
                 <div className={`relative lg:w-full ${view==='list'?'w-1/2 shrink-0 lg:w-full':''}`}>
-                  {d.imageUrl && <Image src={d.imageUrl} alt="" width={900} height={560} loading="lazy" sizes="(max-width:640px) 50vw, (max-width:1280px) 40vw, 560px" className={`w-full object-contain object-center lg:h-auto ${cols===1?'lg:aspect-[21/10]':'lg:aspect-[4/3]'} ${view==='list'?'h-full min-h-28':'aspect-[4/3]'}`} style={{background:mode==='day'?'#f3ead9':'#17171c'}}/>}
+                  {d.imageUrl && <Image src={d.imageUrl} alt="" width={900} height={560} loading="lazy" sizes="(max-width:640px) 50vw, (max-width:1280px) 40vw, 560px" className={`w-full object-center transition duration-500 lg:group-hover:scale-[1.03] ${type==='beverage'?'object-contain':'object-cover'} lg:aspect-[16/10] ${view==='list'?'h-full min-h-28':'aspect-[4/3]'}`} style={{background:type==='beverage'?'#0c0c0e':(mode==='day'?'#f3ead9':'#2a2a31')}}/>}
                   {d.signature && <Badge className="absolute start-2 top-2 text-[10px] font-black uppercase tracking-wider text-white" style={{background:accent}}>{t.signature}</Badge>}
                 </div>
                 <div className={`p-3.5 sm:p-4 lg:flex lg:flex-1 lg:flex-col lg:p-5 ${view==='list'?'flex w-1/2 flex-col':''}`}>
@@ -253,7 +259,6 @@ export function RestaurantMenu({ restaurant, food, beverage }: { restaurant:Rest
       </div>
     </section>
 
-    <footer className="py-10 text-center"><p className="font-sans tracking-tight text-lg font-semibold text-white">{restaurant.name}</p><p className="mt-1 text-sm text-zinc-400">Johor Bahru</p></footer>
     <footer className="border-t border-white/10 py-8 text-center text-xs text-zinc-500">
       {restaurant.name} · Johor Bahru · {t.sister}: Singgah Selalu · Bundoo Khan · Al Tarbouch
     </footer>
@@ -295,6 +300,11 @@ export function RestaurantMenu({ restaurant, food, beverage }: { restaurant:Rest
           Johor Bahru, Malaysia<br/>
           <span className="text-zinc-500">{t.sister}: Singgah Selalu · Bundoo Khan · Al Tarbouch</span>
           <span className="mt-4 flex items-center gap-2 text-zinc-500"><Instagram className="h-5 w-5"/> {t.comingSoon}</span>
+          <span className="mt-6 flex items-center gap-4">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={qrDataUrl} alt={`${restaurant.name} menu QR code`} className="h-24 w-24 rounded-xl bg-white p-1.5"/>
+            <span className="text-sm"><span className="flex items-center gap-1.5 font-bold text-white"><QrCode className="h-4 w-4" style={{color:accent}}/>{t.scan}</span><span className="mt-1 block text-zinc-400">{restaurant.name} · Johor Bahru</span></span>
+          </span>
         </div>
       </SheetContent>
     </Sheet>
@@ -352,6 +362,11 @@ export function RestaurantMenu({ restaurant, food, beverage }: { restaurant:Rest
         <div className="mt-6 space-y-4 text-left text-sm leading-relaxed text-zinc-300">
           <p><span className="block text-[11px] font-black uppercase tracking-[0.25em]" style={{color:accent}}>{lang==='tr'?'Adres':lang==='ar'?'العنوان':'Address'}</span>Johor Bahru, Malaysia</p>
           <p><span className="block text-[11px] font-black uppercase tracking-[0.25em]" style={{color:accent}}>{lang==='tr'?'Yardıma mı ihtiyacınız var?':lang==='ar'?'تحتاج مساعدة؟':'Need Help?'}</span>{lang==='tr'?'Rezervasyon için lütfen rezervasyon formunu kullanın.':lang==='ar'?'للحجز، يرجى استخدام نموذج الحجز.':'For a table, please use the reservation form.'}</p>
+        </div>
+        <div className="mt-7 flex flex-col items-center">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={qrDataUrl} alt={`${restaurant.name} menu QR code`} className="h-36 w-36 rounded-2xl bg-white p-2"/>
+          <p className="mt-2 flex items-center gap-1.5 text-sm font-bold text-white"><QrCode className="h-4 w-4" style={{color:accent}}/>{t.scan}</p>
         </div>
         <button onClick={()=>{setInfoOpen(false);setResStep(1);setResDone(false);setResOpen(true);}} className="mt-7 w-full rounded-full py-4 font-black uppercase tracking-widest text-white" style={{background:accent}}>{t.reservation}</button>
       </DialogContent>
