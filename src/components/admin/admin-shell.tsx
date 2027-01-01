@@ -14,7 +14,7 @@ export function AdminShell({children}:{children:React.ReactNode}){
  return <div className="min-h-dvh bg-zinc-950 lg:grid lg:grid-cols-[260px_1fr]">
   <aside className="border-b border-white/10 p-5 lg:border-b-0 lg:border-r">
    <p className="text-[11px] font-bold uppercase tracking-[0.3em] text-amber-400">Admin only</p>
-   <h1 className="mt-1 font-serif text-2xl text-white">Restaurant Menus</h1>
+   <h1 className="mt-1 font-sans font-bold tracking-tight text-2xl text-white">Restaurant Menus</h1>
    <p className="text-xs text-zinc-500">Johor Bahru · prices & dishes</p>
    <nav className="mt-6 flex gap-2 lg:flex-col">
     {links.map(l=>{const Icon=l.icon; const active=path===l.href; return (

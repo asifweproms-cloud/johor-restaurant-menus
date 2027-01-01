@@ -16,7 +16,7 @@ function LoginForm(){
  return <main className="flex min-h-dvh items-center justify-center bg-zinc-950 px-5">
   <form onSubmit={submit} className="w-full max-w-md rounded-[2rem] border border-white/10 bg-zinc-900 p-8 shadow-2xl">
    <span className="inline-flex rounded-2xl bg-amber-500/15 p-3 text-amber-400"><Lock className="h-6 w-6"/></span>
-   <h1 className="mt-4 font-serif text-3xl text-white">Admin login</h1>
+   <h1 className="mt-4 font-sans font-bold tracking-tight text-3xl text-white">Admin login</h1>
    <p className="mt-1 text-sm text-zinc-400">Only admin can change dishes and prices. Customers never see this page from the menu.</p>
    <div className="mt-6 space-y-4">
     <div><Label htmlFor="email">Email</Label><Input id="email" type="email" autoComplete="username" value={email} onChange={e=>setEmail(e.target.value)} required className="mt-1.5"/></div>

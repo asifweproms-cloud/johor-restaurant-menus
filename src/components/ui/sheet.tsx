@@ -15,7 +15,7 @@ export function SheetContent({side='bottom',className,children,...props}:React.C
   </SheetPrimitive.Content></SheetPrimitive.Portal>;
 }
 export function SheetTitle({className,...props}:React.ComponentProps<typeof SheetPrimitive.Title>){
- return <SheetPrimitive.Title className={cn('font-serif text-2xl font-semibold text-white',className)} {...props}/>;
+ return <SheetPrimitive.Title className={cn('font-sans font-bold tracking-tight text-2xl font-semibold text-white',className)} {...props}/>;
 }
 export function SheetDescription({className,...props}:React.ComponentProps<typeof SheetPrimitive.Description>){
  return <SheetPrimitive.Description className={cn('text-sm text-zinc-400',className)} {...props}/>;

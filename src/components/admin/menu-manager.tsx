@@ -53,7 +53,7 @@ export function MenuManager({ items, categories, initialRestaurant }: { items:Ad
 
   return <div>
     <div className="flex flex-wrap items-end justify-between gap-4">
-      <div><h1 className="font-serif text-3xl text-white">Menu items</h1>
+      <div><h1 className="font-sans font-bold tracking-tight text-3xl text-white">Menu items</h1>
       <p className="mt-1 text-sm text-zinc-400">{filtered.length} of {items.length} items · admin changes appear on customer menus immediately.</p></div>
       <Button onClick={()=>setAdding(true)}><Plus className="h-4 w-4"/> Add dish</Button>
     </div>

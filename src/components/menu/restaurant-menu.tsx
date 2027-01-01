@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
-import { ArrowUp, CalendarCheck, Check, ChevronRight, Globe, Instagram, Menu as MenuIcon, QrCode, Search, ShieldCheck, SlidersHorizontal, Sun, Moon, X, LayoutGrid, Rows3, Square, Columns2, Columns3 } from 'lucide-react';
+import { ArrowUp, CalendarCheck, Check, ChevronRight, Globe, Info, Instagram, Menu as MenuIcon, QrCode, Search, ShieldCheck, SlidersHorizontal, Sun, Moon, X, LayoutGrid, Rows3, Square, Columns2, Columns3 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { motion } from 'framer-motion';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -124,13 +124,8 @@ export function RestaurantMenu({ restaurant, food, beverage }: { restaurant:Rest
       <div className="absolute inset-0"><Image src={restaurant.heroImage} alt="" fill priority sizes="100vw" className="kenburns object-cover"/></div>
       <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/45 to-black/90"/>
       <header className="relative z-10 grid grid-cols-[1fr_auto_1fr] items-center p-5">
-        <span className="hidden items-center gap-5 lg:flex">
-          <span className="font-serif text-lg font-bold text-white">{restaurant.name}</span>
-          <button onClick={()=>setInfoOpen(true)} className="text-sm font-bold" style={{color:accent}}>{lang==='tr'?'Daha Fazla Bilgi':lang==='ar'?'مزيد من المعلومات':'More Info'}</button>
-          <button onClick={()=>{setResStep(1);setResDone(false);setResOpen(true);}} className="text-sm font-bold" style={{color:accent}}>{t.reservation}</button>
-        </span>
-        <span className="lg:hidden"/>
-        {restaurant.logoImage ? <Image src={restaurant.logoImage} alt={`${restaurant.name} logo`} width={160} height={100} className="max-h-20 w-auto rounded-2xl bg-[#f7f0e1] p-2.5 object-contain shadow-xl ring-1 ring-black/10"/> : <span className="font-serif text-xl font-bold text-white">{restaurant.name}</span>}
+        <span/>
+        {restaurant.logoImage ? <Image src={restaurant.logoImage} alt={`${restaurant.name} logo`} width={160} height={100} className="max-h-20 w-auto rounded-2xl bg-[#f7f0e1] p-2.5 object-contain shadow-xl ring-1 ring-black/10"/> : <span className="font-sans tracking-tight text-xl font-bold text-white">{restaurant.name}</span>}
         <span className="flex items-center justify-end gap-2">
           <button aria-label="Toggle day night mode" onClick={toggleMode} className="rounded-full bg-black/40 p-2.5 text-white backdrop-blur">{mode==='night'?<Sun className="h-5 w-5"/>:<Moon className="h-5 w-5"/>}</button>
           <button aria-label="Open menu drawer" onClick={()=>setDrawerOpen(true)} className="rounded-full bg-black/40 p-2.5 text-white backdrop-blur"><MenuIcon className="h-5 w-5"/></button>
@@ -138,7 +133,7 @@ export function RestaurantMenu({ restaurant, food, beverage }: { restaurant:Rest
       </header>
       <motion.div initial={{opacity:0,y:24}} animate={{opacity:1,y:0}} transition={{duration:0.7,ease:'easeOut'}} className="relative z-10 flex flex-1 flex-col items-center justify-center px-6 text-center">
         <p className="text-[11px] font-bold uppercase tracking-[0.35em]" style={{color:accent}}>{lang==='ar'?'جوهور بهرو · ماليزيا':'Johor Bahru · Malaysia'}</p>
-        <h1 className="mt-3 font-serif text-5xl font-bold leading-tight text-white drop-shadow-[0_2px_18px_rgba(0,0,0,0.9)] sm:text-7xl">{restaurant.name}</h1>
+        <h1 className="mt-3 font-sans tracking-tight text-5xl font-extrabold leading-tight text-white drop-shadow-[0_2px_18px_rgba(0,0,0,0.9)] sm:text-7xl">{restaurant.name}</h1>
         <p className="mt-3 max-w-md text-sm font-medium text-zinc-100 drop-shadow-[0_1px_10px_rgba(0,0,0,0.9)] sm:text-base">{tagline}</p>
         <div className="mx-auto mt-6 h-px w-24" style={{background:accent}}/>
         <button onClick={()=>setSheetOpen(true)} className="mt-8 rounded-full px-10 py-4 text-sm font-black uppercase tracking-[0.3em] text-white shadow-2xl transition hover:scale-105" style={{background:accent}}>{t.menu}</button>
@@ -147,45 +142,46 @@ export function RestaurantMenu({ restaurant, food, beverage }: { restaurant:Rest
 
     {menuRevealed && <>
     <header className="sticky top-0 z-40 grid grid-cols-[1fr_auto_1fr] items-center px-4 py-3 backdrop-blur-xl" style={{background:mode==='day'?'#faf6eef2':`${restaurant.deep}f2`}}>
-      <span className="hidden items-center gap-5 lg:flex">
-        <span className="font-serif text-lg font-bold text-white">{restaurant.name}</span>
-        <button onClick={()=>setInfoOpen(true)} className="text-sm font-bold" style={{color:accent}}>{lang==='tr'?'Daha Fazla Bilgi':lang==='ar'?'مزيد من المعلومات':'More Info'}</button>
-        <button onClick={()=>{setResStep(1);setResDone(false);setResOpen(true);}} className="text-sm font-bold" style={{color:accent}}>{t.reservation}</button>
-      </span>
-      <span className="lg:hidden"/>
-      {restaurant.logoImage ? <Image src={restaurant.logoImage} alt={`${restaurant.name} logo`} width={140} height={80} className="max-h-14 w-auto rounded-xl bg-[#f7f0e1] p-2 object-contain shadow-lg ring-1 ring-black/10"/> : <span className="font-serif text-lg font-bold text-white">{restaurant.name}</span>}
+      <span/>
+      {restaurant.logoImage ? <Image src={restaurant.logoImage} alt={`${restaurant.name} logo`} width={140} height={80} className="max-h-14 w-auto rounded-xl bg-[#f7f0e1] p-2 object-contain shadow-lg ring-1 ring-black/10"/> : <span className="font-sans tracking-tight text-lg font-bold text-white">{restaurant.name}</span>}
       <span className="flex items-center justify-end gap-2">
         <button aria-label="Toggle day night mode" onClick={toggleMode} className="rounded-full bg-white/5 p-2.5 text-white ring-1 ring-white/15">{mode==='night'?<Sun className="h-5 w-5"/>:<Moon className="h-5 w-5"/>}</button>
         <button aria-label="Open menu drawer" onClick={()=>setDrawerOpen(true)} className="rounded-full bg-white/5 p-2.5 text-white ring-1 ring-white/15"><MenuIcon className="h-5 w-5"/></button>
       </span>
     </header>
     <section id="menu" className="mx-auto max-w-6xl scroll-mt-4 px-4 pb-16 pt-6 sm:px-5 lg:flex lg:max-w-[1680px] lg:gap-8 lg:px-8">
-      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col overflow-y-auto py-8 pe-2 lg:flex">
-        <p className="font-serif text-2xl font-bold text-white">{restaurant.name}</p>
-        <p className="mt-1 text-xs text-zinc-400">{tagline}</p>
-        <p className="mt-8 text-[11px] font-black uppercase tracking-[0.35em]" style={{color:accent}}>{t.menu}</p>
-        <div className="mt-4 flex gap-5 pb-3">
-          {([['food',t.foodMenu],['beverage',t.beverageMenu]] as const).map(([tp,label])=>(
-            <button key={tp} onClick={()=>setType(tp)} className="border-b-2 pb-2 text-sm font-bold" style={type===tp?{borderColor:accent,color:accent}:{borderColor:'transparent',color:mode==='day'?'#44403c':'#d4d4d8'}}>{label}</button>))}
+      <aside className="sticky top-[76px] hidden h-[calc(100dvh-76px)] w-[300px] shrink-0 flex-col overflow-y-auto py-10 pe-2 lg:flex">
+        <p className="text-4xl font-extrabold leading-[1.05] tracking-tight text-white">{restaurant.name}</p>
+        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
+          <button onClick={()=>setInfoOpen(true)} className="flex items-center gap-1.5 text-sm font-semibold" style={{color:accent}}><Info className="h-4 w-4"/>{lang==='tr'?'Daha Fazla Bilgi':lang==='ar'?'مزيد من المعلومات':'More Info'}</button>
+          <button onClick={()=>{setResStep(1);setResDone(false);setResOpen(true);}} className="flex items-center gap-1.5 text-sm font-semibold" style={{color:accent}}><CalendarCheck className="h-4 w-4"/>{t.reservation}</button>
         </div>
-        <nav className="mt-4 space-y-0.5">
+        <h2 className="mt-12 text-xl font-bold tracking-tight text-white">{type==='food'?t.foodMenu:t.beverageMenu}</h2>
+        <p className="mt-1 text-sm text-zinc-400">{tagline}</p>
+        <div className="mt-6 flex gap-6">
+          {([['food',t.foodMenu],['beverage',t.beverageMenu]] as const).map(([tp,label])=>(
+            <button key={tp} onClick={()=>setType(tp)} className="border-b-2 pb-2.5 text-[15px] font-semibold" style={type===tp?{borderColor:accent,color:accent}:{borderColor:'transparent',color:mode==='day'?'#44403c':'#a1a1aa'}}>{label}</button>))}
+        </div>
+        <div className="mt-5 flex items-center gap-2">
+          <label className="relative min-w-0 flex-1">
+            <Search className="absolute start-4 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"/>
+            <input value={query} onChange={e=>setQuery(e.target.value)} placeholder={t.search} className="h-11 w-full rounded-full border bg-white/5 ps-11 pe-10 text-sm font-medium text-white placeholder:text-zinc-500 outline-none" style={{borderColor:mode==='day'?'#d6d3d1':`${accent}66`}}/>
+            {query && <button type="button" aria-label="Clear search" onClick={()=>setQuery('')} className="absolute end-2.5 top-1/2 -translate-y-1/2 rounded-full bg-white/10 p-1 text-white"><X className="h-4 w-4"/></button>}
+          </label>
+          <button aria-label="Filter" onClick={()=>{setDraftAvoid(avoid);setFilterOpen(true);}} className="relative shrink-0 rounded-full p-2.5 text-white">
+            <SlidersHorizontal className="h-5 w-5"/>
+            {avoid.length>0 && <span className="absolute -end-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-black text-white" style={{background:accent}}>{avoid.length}</span>}
+          </button>
+        </div>
+        <nav className="mt-5 space-y-0.5">
           {categories.map(c=>(
-            <button key={c} onClick={()=>jump(c)} className="block w-full rounded-xl px-3.5 py-2.5 text-left text-[15px] font-semibold transition hover:bg-white/5"
-              style={activeCat===c?{color:accent,background:`${accent}1f`}:{color:mode==='day'?'#292524':'#e4e4e7'}}>{catName(c)}</button>))}
+            <button key={c} onClick={()=>jump(c)} className="block w-full rounded-lg px-3.5 py-2.5 text-left text-[15px] font-medium transition hover:bg-white/5"
+              style={activeCat===c?{color:accent,background:`${accent}1f`,fontWeight:700}:{color:mode==='day'?'#292524':'#e4e4e7'}}>{catName(c)}</button>))}
         </nav>
         <button onClick={()=>setLanguageOpen(true)} className="mt-auto flex items-center gap-2 pt-8 text-sm font-semibold text-zinc-300"><Globe className="h-4 w-4"/> {lang==='en'?'English':lang==='tr'?'Türkçe':'العربية'}</button>
       </aside>
       <div className="min-w-0 flex-1">
-      <div className="hidden items-center gap-3 pb-2 pt-8 lg:flex">
-        <label className="relative flex-1">
-          <Search className="absolute start-4 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"/>
-          <input value={query} onChange={e=>setQuery(e.target.value)} placeholder={t.search} className="h-12 w-full rounded-full border border-white/15 bg-white/5 ps-11 pe-11 text-sm text-white placeholder:text-zinc-500 outline-none focus:border-white/40"/>
-          {query && <button type="button" aria-label="Clear search" onClick={()=>setQuery('')} className="absolute end-3 top-1/2 -translate-y-1/2 rounded-full bg-white/10 p-1 text-white"><X className="h-4 w-4"/></button>}
-        </label>
-        <button aria-label="Filter" onClick={()=>{setDraftAvoid(avoid);setFilterOpen(true);}} className="relative shrink-0 rounded-full border border-white/15 bg-white/5 p-3.5 text-white">
-          <SlidersHorizontal className="h-5 w-5"/>
-          {avoid.length>0 && <span className="absolute -end-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-black text-white" style={{background:accent}}>{avoid.length}</span>}
-        </button>
+      <div className="hidden items-center justify-end gap-3 pb-2 lg:flex lg:pt-[196px]">
         <div aria-label="Cards per row" className="flex shrink-0 items-center gap-1 rounded-full border p-1" style={{borderColor:mode==='day'?'#d6d3d1':'rgba(255,255,255,.15)',background:mode==='day'?'#fff':'rgba(255,255,255,.05)'}}>
           {([1,2,3] as const).map(c=>{const Icon=c===1?Square:c===2?Columns2:Columns3;return(
             <button key={c} aria-label={`${c} cards per row`} title={`${c} cards per row`} onClick={()=>chooseCols(c)} className="flex items-center gap-1 rounded-full px-2.5 py-2 text-xs font-black transition" style={cols===c?{background:accent,color:'#fff'}:{color:mode==='day'?'#44403c':'#d4d4d8'}}><Icon className="h-4 w-4"/>{c}</button>);})}
@@ -235,7 +231,7 @@ export function RestaurantMenu({ restaurant, food, beverage }: { restaurant:Rest
       {searching && filtered.length>0 && <p className="pt-6 text-sm text-zinc-400">{filtered.length} {t.items.split('·')[0]}</p>}
       {shownGroups.map(g=>(
         <div key={g.name} id={'cat-'+g.name.replace(/[^a-z0-9]+/gi,'-')} data-cat={g.name} className="scroll-mt-36 pt-10">
-          <h3 className="font-serif text-2xl font-semibold text-white sm:text-3xl">{catName(g.name)}</h3>
+          <h3 className="font-sans text-2xl font-bold tracking-tight text-white sm:text-[28px]">{catName(g.name)}</h3>
           <div className="mt-2 h-0.5 w-14 rounded" style={{background:accent}}/>
           <div className={`mt-6 grid gap-3 sm:gap-5 lg:gap-6 ${cols===1?'lg:grid-cols-1':cols===2?'lg:grid-cols-2':'lg:grid-cols-3'} ${view==='list'?'grid-cols-1':'grid-cols-2'}`}>
             {g.dishes.map(d=>(
@@ -257,7 +253,7 @@ export function RestaurantMenu({ restaurant, food, beverage }: { restaurant:Rest
       </div>
     </section>
 
-    <footer className="py-10 text-center"><p className="font-serif text-lg font-semibold text-white">{restaurant.name}</p><p className="mt-1 text-sm text-zinc-400">Johor Bahru</p></footer>
+    <footer className="py-10 text-center"><p className="font-sans tracking-tight text-lg font-semibold text-white">{restaurant.name}</p><p className="mt-1 text-sm text-zinc-400">Johor Bahru</p></footer>
     <footer className="border-t border-white/10 py-8 text-center text-xs text-zinc-500">
       {restaurant.name} · Johor Bahru · {t.sister}: Singgah Selalu · Bundoo Khan · Al Tarbouch
     </footer>

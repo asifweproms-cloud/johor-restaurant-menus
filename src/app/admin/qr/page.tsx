@@ -10,7 +10,7 @@ export default async function Page(){
   return {slug:r.slug,name:r.name,url,dataUrl:await QRCode.toDataURL(url,{width:1024,margin:2})};
  }));
  return <div>
-  <h1 className="font-serif text-3xl text-white">QR codes</h1>
+  <h1 className="font-sans font-bold tracking-tight text-3xl text-white">QR codes</h1>
   <p className="mt-1 max-w-2xl text-sm text-zinc-400">One link and one QR code for each restaurant. QR codes use <code className="text-amber-300">NEXT_PUBLIC_BASE_URL</code> ({base}) — set it to the real domain before printing.</p>
   <QrCards cards={cards}/>
  </div>;
