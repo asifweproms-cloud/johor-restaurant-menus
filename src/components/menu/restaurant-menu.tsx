@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
-import { ArrowUp, CalendarCheck, Check, ChevronRight, Globe, Info, Instagram, Menu as MenuIcon, QrCode, Search, ShieldCheck, SlidersHorizontal, Sun, Moon, X, LayoutGrid, Rows3, Columns2, Columns3 } from 'lucide-react';
+import { ArrowUp, CalendarCheck, Check, ChevronRight, Globe, Info, Instagram, Lock, Menu as MenuIcon, QrCode, Search, ShieldCheck, SlidersHorizontal, Sun, Moon, X, LayoutGrid, Rows3, Columns2, Columns3 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { motion } from 'framer-motion';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -64,6 +64,17 @@ export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { rest
   const [avoid,setAvoid]=useState<string[]>([]);
   const [draftAvoid,setDraftAvoid]=useState<string[]>([]);
   const [privacyOpen,setPrivacyOpen]=useState(false);
+  const [privacy,setPrivacy]=useState({marketing:false,analytics:false});
+  const [draftPrivacy,setDraftPrivacy]=useState({marketing:false,analytics:false});
+  const [privacySaved,setPrivacySaved]=useState(false);
+  useEffect(()=>{try{const p=JSON.parse(localStorage.getItem('privacy-settings')??'null');if(p&&typeof p==='object')setPrivacy({marketing:!!p.marketing,analytics:!!p.analytics});}catch{}},[]);
+  const openPrivacy=()=>{setDraftPrivacy(privacy);setPrivacySaved(false);setPrivacyOpen(true);};
+  const savePrivacy=()=>{setPrivacy(draftPrivacy);try{localStorage.setItem('privacy-settings',JSON.stringify(draftPrivacy));}catch{} setPrivacySaved(true);setTimeout(()=>setPrivacyOpen(false),650);};
+  const [videoAllowed,setVideoAllowed]=useState(false);
+  const [videoReady,setVideoReady]=useState(false);
+  useEffect(()=>{try{const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const conn=(navigator as Navigator&{connection?:{saveData?:boolean}}).connection;
+    if(!reduced&&!conn?.saveData)setVideoAllowed(true);}catch{}},[]);
   const [infoOpen,setInfoOpen]=useState(false);
   const [languageOpen,setLanguageOpen]=useState(false);
   const [resOpen,setResOpen]=useState(false);
@@ -122,7 +133,10 @@ export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { rest
   return <main dir={lang==='ar'?'rtl':'ltr'} className={`min-h-dvh ${mode==='day'?'day-mode':''}`} style={{background:mode==='day'?'#faf6ee':restaurant.deep, ['--accent' as string]:accent}}>
     {!menuRevealed && <section className="splash relative flex min-h-dvh flex-col overflow-hidden">
       <div className="absolute inset-0"><Image src={restaurant.heroImage} alt="" fill priority sizes="100vw" className="kenburns object-cover"/></div>
-      <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/45 to-black/90"/>
+      {videoAllowed && <video key={restaurant.slug} className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${videoReady?'opacity-100':'opacity-0'}`}
+        src={`/videos/${restaurant.slug}.mp4`} poster={restaurant.heroImage} autoPlay muted loop playsInline preload="auto"
+        aria-hidden="true" onCanPlay={()=>setVideoReady(true)}/>}
+      <div className="absolute inset-0" style={{background:`radial-gradient(ellipse 90% 60% at 50% 38%, ${accent}2e, transparent 65%),linear-gradient(to bottom, rgba(0,0,0,.78), rgba(0,0,0,.42) 45%, rgba(0,0,0,.9))`}}/>
       <header className="relative z-10 grid grid-cols-[1fr_auto_1fr] items-center p-5">
         <span/>
         {restaurant.logoImage ? <Image src={restaurant.logoImage} alt={`${restaurant.name} logo`} width={160} height={100} className="max-h-20 w-auto rounded-2xl bg-[#f7f0e1] p-2.5 object-contain shadow-xl ring-1 ring-black/10"/> : <span className="font-sans tracking-tight text-xl font-bold text-white">{restaurant.name}</span>}
@@ -287,7 +301,7 @@ export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { rest
             <CalendarCheck className="h-5 w-5"/> {t.reservation}</button>
           <button className="block w-full rounded-xl px-3 py-3 text-left hover:bg-white/10" onClick={()=>{setDrawerOpen(false);choose('food');}}>{t.foodMenu}</button>
           <button className="block w-full rounded-xl px-3 py-3 text-left hover:bg-white/10" onClick={()=>{setDrawerOpen(false);choose('beverage');}}>{t.beverageMenu}</button>
-          <button className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left hover:bg-white/10" onClick={()=>{setDrawerOpen(false);setPrivacyOpen(true);}}>
+          <button className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left hover:bg-white/10" onClick={()=>{setDrawerOpen(false);openPrivacy();}}>
             <ShieldCheck className="h-5 w-5"/> {t.privacy}</button>
         </nav>
         <div className="mt-auto text-sm leading-relaxed text-zinc-300">
@@ -369,10 +383,38 @@ export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { rest
 
     <Dialog open={privacyOpen} onOpenChange={setPrivacyOpen}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto">
-        <DialogTitle>{t.privacy}</DialogTitle>
+        <DialogTitle className="flex items-center gap-2.5"><ShieldCheck className="h-6 w-6" style={{color:accent}}/>{t.privacy}</DialogTitle>
         <DialogDescription className="mt-3 leading-relaxed">
           {t.privacyText}
         </DialogDescription>
+        <div className="mt-6 space-y-3">
+          {([
+            {key:'necessary' as const,locked:true,on:true,
+             title:lang==='tr'?'Kesinlikle Gerekli':lang==='ar'?'ضرورية للغاية':'Strictly Necessary',
+             desc:lang==='tr'?'Menünün çalışması için gereklidir, kapatılamaz.':lang==='ar'?'مطلوبة لعمل القائمة ولا يمكن إيقافها.':'Required for the menu to work. Always on.'},
+            {key:'marketing' as const,locked:false,on:draftPrivacy.marketing,
+             title:lang==='tr'?'Pazarlama':lang==='ar'?'التسويق':'Marketing',
+             desc:lang==='tr'?'Size uygun teklifler göstermek için kullanılır.':lang==='ar'?'تُستخدم لعرض عروض مناسبة لك.':'Used to show you relevant offers.'},
+            {key:'analytics' as const,locked:false,on:draftPrivacy.analytics,
+             title:lang==='tr'?'Analitik':lang==='ar'?'التحليلات':'Analytics',
+             desc:lang==='tr'?'Menüyü iyileştirmemize yardımcı olur.':lang==='ar'?'تساعدنا على تحسين القائمة.':'Helps us improve the menu experience.'},
+          ]).map(row=>(
+            <div key={row.key} className="flex items-center justify-between gap-4 rounded-2xl bg-white/5 px-4 py-3.5 ring-1 ring-white/10">
+              <div className="min-w-0">
+                <p className="flex items-center gap-1.5 text-sm font-bold text-white">{row.title}{row.locked && <Lock className="h-3.5 w-3.5" style={{color:accent}}/>}</p>
+                <p className="mt-0.5 text-xs leading-relaxed text-zinc-400">{row.desc}</p>
+              </div>
+              <button type="button" role="switch" aria-checked={row.on} aria-label={row.title} disabled={row.locked}
+                onClick={()=>{if(!row.locked)setDraftPrivacy(p=>({...p,[row.key]:!p[row.key as 'marketing'|'analytics']}));}}
+                className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${row.locked?'cursor-not-allowed opacity-80':''}`}
+                style={{background:row.on?accent:'rgba(127,127,127,.45)'}}>
+                <span className="absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all" style={{insetInlineStart:row.on?'calc(100% - 1.5rem)':'0.25rem'}}/>
+              </button>
+            </div>))}
+        </div>
+        <button onClick={savePrivacy} className="mt-6 flex w-full items-center justify-center gap-2 rounded-full py-4 font-black uppercase tracking-widest text-white transition hover:brightness-110" style={{background:accent}}>
+          {privacySaved ? <><Check className="h-5 w-5"/>{lang==='tr'?'Kaydedildi':lang==='ar'?'تم الحفظ':'Saved'}</> : (lang==='tr'?'Ayarları Kaydet':lang==='ar'?'حفظ الإعدادات':'Save Settings')}
+        </button>
       </DialogContent>
     </Dialog>
 
