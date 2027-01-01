@@ -29,9 +29,14 @@ const T:Record<Lang,Record<string,string>>={
 };
 const CAT_T:Record<string,[string,string]>={'Starters & Soups':['Başlangıçlar ve Çorbalar','المقبلات والشوربات'],'Soups & Starters':['Çorbalar ve Başlangıçlar','الشوربات والمقبلات'],'Soups & Salads':['Çorbalar ve Salatalar','الشوربات والسلطات'],'Salads & Raita':['Salatalar ve Raita','السلطات والرايتا'],'Cold Mezze':['Soğuk Mezeler','مقبلات باردة'],'Hot Mezze & Breakfast':['Sıcak Mezeler ve Kahvaltı','مقبلات ساخنة وفطور'],'Desserts':['Tatlılar','الحلويات'],'Sweet Traditions':['Tatlı Gelenekler','حلويات تقليدية'],'Fresh Juices':['Taze Meyve Suları','عصائر طازجة'],'Soft Drinks & Water':['Gazlı İçecekler ve Su','مشروبات غازية وماء'],'Traditional Beverages':['Geleneksel İçecekler','مشروبات تقليدية'],'Seafood':['Deniz Ürünleri','مأكولات بحرية'],'Fish & Seafood':['Balık ve Deniz Ürünleri','أسماك ومأكولات بحرية'],'Fish':['Balık','أسماك'],'Live Crab':['Canlı Yengeç','سلطعون حي'],'Prawns & Squid':['Karides ve Kalamar','روبيان وحبار'],'Charcoal Grills':['Köz Izgaralar','مشويات على الفحم'],'Signature Grills':['İmza Izgaralar','مشويات مميزة'],'Western Grill':['Batı Izgarası','مشويات غربية'],'Vegetarian':['Vejetaryen','نباتي'],'Vegetables & Tofu':['Sebzeler ve Tofu','خضروات وتوفو'],'Rice & Noodles':['Pirinç ve Erişte','أرز ونودلز'],'Biryani & Rice':['Biryani ve Pirinç','برياني وأرز'],'Mandi, Kabsa & Rice':['Mandi, Kabsa ve Pirinç','مندي وكبسة وأرز'],'Sides':['Yan Ürünler','أطباق جانبية'],'Shawarma':['Şavurma','شاورما'],'Tandoor Breads':['Tandır Ekmekleri','خبز التندور'],'Pide & Levantine Bakery':['Pide ve Levant Fırını','بيده ومخبوزات شامية'],'Sharing Platters':['Paylaşım Tabakları','أطباق للمشاركة'],'Royal Sharing Feasts':['Kraliyet Paylaşım Ziyafetleri','ولائم ملكية للمشاركة'],'Royal Roasts':['Kraliyet Kızartmaları','مشويات ملكية'],'Stews & Tagines':['Güveçler ve Tajinler','يخنات وطواجن'],'Persian Kebab House':['İran Kebap Evi','كباب فارسي'],'Local Delights':['Yerel Lezzetler','أطباق محلية'],'Malaysian & Asian Favourites':['Malezya ve Asya Favorileri','أطباق ماليزية وآسيوية'],'Classic & Iced Teas':['Klasik ve Buzlu Çaylar','شاي كلاسيكي ومثلج'],'Middle Eastern Tea & Coffee':['Orta Doğu Çayı ve Kahvesi','شاي وقهوة شرقية'],'Café & Chocolate':['Kafe ve Çikolata','قهوة وشوكولاتة'],'Mocktails & Fruit Blends':['Mocktail ve Meyve Karışımları','موكتيلات وخلطات فواكه'],'Lassi, Shakes & Coolers':['Lassi, Milkshake ve Serinleticiler','لاسي وميلك شيك ومنعشات']};
 
+const TAGLINE:Record<string,Record<Lang,string>>={
+ 'singgah-selalu':{en:'Seafood Restaurant',tr:'Deniz Ürünleri Restoranı',ar:'مطعم مأكولات بحرية'},
+ 'bundoo-khan':{en:'Pakistani & Indian Royal Fine Dining · Since 1948',tr:'Pakistan ve Hint Kraliyet Mutfağı · 1948’den beri',ar:'مطبخ باكستاني وهندي ملكي · منذ 1948'},
+ 'al-tarbouch':{en:'Turkish & Middle Eastern Fine Dining',tr:'Türk ve Orta Doğu Mutfağı',ar:'مطبخ تركي وشرق أوسطي فاخر'},
+};
 export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { restaurant:RestaurantInfo; food:Dish[]; beverage:Dish[]; qrDataUrl:string }) {
   const [lang,setLang]=useState<Lang>('en');
-  const t=T[lang];
+  const t=T[lang]; const tagline=TAGLINE[restaurant.slug]?.[lang]??restaurant.cuisine;
   const catName=(c:string)=>lang==='en'?c:(CAT_T[c]?.[lang==='tr'?0:1]??c);
   const chooseLang=(l:Lang)=>{setLang(l);try{localStorage.setItem('menu-lang',l);}catch{} setLanguageOpen(false);};
   useEffect(()=>{try{const l=localStorage.getItem('menu-lang');if(l==='en'||l==='tr'||l==='ar')setLang(l);}catch{}},[]);
@@ -90,7 +95,7 @@ export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { rest
   const jump=(c:string)=>{ setVisibleCats(grouped.length); requestAnimationFrame(()=>setTimeout(()=>{
     document.getElementById('cat-'+c.replace(/[^a-z0-9]+/gi,'-'))?.scrollIntoView({behavior:'smooth',block:'start'}); },60)); };
   const choose=(t:'food'|'beverage')=>{ setType(t); setSheetOpen(false); setMenuRevealed(true);
-    setTimeout(()=>document.getElementById('menu')?.scrollIntoView({behavior:'smooth'}),80); };
+    setTimeout(()=>window.scrollTo({top:0,behavior:'instant' as ScrollBehavior}),80); };
 
   const submitReservation=async()=>{
     setResBusy(true); setResError('');
@@ -103,7 +108,7 @@ export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { rest
     finally{ setResBusy(false); }
   };
   return <main dir={lang==='ar'?'rtl':'ltr'} className="min-h-dvh" style={{background:restaurant.deep, ['--accent' as string]:accent}}>
-    <section className="relative flex min-h-dvh flex-col overflow-hidden">
+    {!menuRevealed && <section className="relative flex min-h-dvh flex-col overflow-hidden">
       <div className="absolute inset-0"><Image src={restaurant.heroImage} alt="" fill priority sizes="100vw" className="kenburns object-cover"/></div>
       <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/45 to-black/90"/>
       <header className="relative z-10 grid grid-cols-[1fr_auto_1fr] items-center p-5">
@@ -115,13 +120,13 @@ export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { rest
         </span>
       </header>
       <motion.div initial={{opacity:0,y:24}} animate={{opacity:1,y:0}} transition={{duration:0.7,ease:'easeOut'}} className="relative z-10 flex flex-1 flex-col items-center justify-center px-6 text-center">
-        <p className="text-[11px] font-bold uppercase tracking-[0.35em]" style={{color:accent}}>Johor Bahru · Malaysia</p>
+        <p className="text-[11px] font-bold uppercase tracking-[0.35em]" style={{color:accent}}>{lang==='ar'?'جوهور بهرو · ماليزيا':'Johor Bahru · Malaysia'}</p>
         <h1 className="mt-3 font-serif text-5xl font-bold leading-tight text-white drop-shadow-[0_2px_18px_rgba(0,0,0,0.9)] sm:text-7xl">{restaurant.name}</h1>
-        <p className="mt-3 max-w-md text-sm font-medium text-zinc-100 drop-shadow-[0_1px_10px_rgba(0,0,0,0.9)] sm:text-base">{restaurant.cuisine}</p>
+        <p className="mt-3 max-w-md text-sm font-medium text-zinc-100 drop-shadow-[0_1px_10px_rgba(0,0,0,0.9)] sm:text-base">{tagline}</p>
         <div className="mx-auto mt-6 h-px w-24" style={{background:accent}}/>
         <button onClick={()=>setSheetOpen(true)} className="mt-8 rounded-full px-10 py-4 text-sm font-black uppercase tracking-[0.3em] text-white shadow-2xl transition hover:scale-105" style={{background:accent}}>{t.menu}</button>
       </motion.div>
-    </section>
+    </section>}
 
     {menuRevealed && <>
     <header className="sticky top-0 z-40 grid grid-cols-[1fr_auto_1fr] items-center border-b border-white/10 px-4 py-3 backdrop-blur-xl" style={{background:`${restaurant.deep}f2`}}>
@@ -135,7 +140,7 @@ export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { rest
     <section id="menu" className="mx-auto max-w-6xl scroll-mt-4 px-4 pb-16 pt-6 sm:px-5 lg:flex lg:max-w-[1680px] lg:gap-8 lg:px-8">
       <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col overflow-y-auto py-8 pe-2 lg:flex">
         <p className="font-serif text-2xl font-bold text-white">{restaurant.name}</p>
-        <p className="mt-1 text-xs text-zinc-400">{restaurant.cuisine}</p>
+        <p className="mt-1 text-xs text-zinc-400">{tagline}</p>
         <p className="mt-8 text-[11px] font-black uppercase tracking-[0.35em]" style={{color:accent}}>{t.menu}</p>
         <div className="mt-4 flex gap-5 border-b border-white/10 pb-3">
           {([['food',t.foodMenu],['beverage',t.beverageMenu]] as const).map(([tp,label])=>(
@@ -257,7 +262,7 @@ export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { rest
       <SheetContent side="left" className="flex flex-col">
         {restaurant.logoImage && <Image src={restaurant.logoImage} alt="" width={140} height={100} className="max-h-24 w-auto rounded-xl object-contain"/>}
         <SheetTitle className="mt-4">{restaurant.name}</SheetTitle>
-        <SheetDescription>{restaurant.cuisine}</SheetDescription>
+        <SheetDescription>{tagline}</SheetDescription>
         <nav className="mt-8 space-y-1 text-[15px] font-semibold text-zinc-100">
           <button className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left hover:bg-white/10" onClick={()=>{setDrawerOpen(false);setLanguageOpen(true);}}>
             <Globe className="h-5 w-5"/> {t.language} ({lang.toUpperCase()}) <ChevronRight className="ml-auto h-4 w-4 text-zinc-500"/></button>
