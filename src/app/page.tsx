@@ -8,7 +8,7 @@ export default async function Home(){
  const drinks=await db.menuItem.count({where:{restaurant:{slug:'drinks'}}});
  return <main className="min-h-dvh bg-zinc-950 px-5 py-14">
   <div className="mx-auto max-w-6xl">
-   <p className="text-[11px] font-bold uppercase tracking-[0.35em] text-amber-400">Johor Bahru · Malaysia · Private test</p>
+   <p className="text-[11px] font-bold uppercase tracking-[0.35em] text-amber-400">Johor Bahru · Malaysia</p>
    <h1 className="mt-3 font-serif text-4xl font-bold text-white sm:text-6xl">Three restaurants,<br/>one destination.</h1>
    <p className="mt-4 max-w-2xl text-zinc-400">QR menus for Singgah Selalu, Bundoo Khan and Al Tarbouch — {drinks} shared beverages included in every menu. Draft menus for testing; reference photos, final photos before go-live.</p>
    <div className="mt-10 grid gap-5 md:grid-cols-3">
