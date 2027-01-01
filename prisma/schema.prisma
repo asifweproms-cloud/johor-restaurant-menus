@@ -1,0 +1,71 @@
+// Local/test uses SQLite. For production, change provider to "postgresql"
+// and point DATABASE_URL at Postgres/Supabase; the models below migrate as-is.
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "sqlite"
+  url = env("DATABASE_URL")
+}
+
+model Restaurant {
+  id         String     @id @default(cuid())
+  slug       String     @unique
+  name       String
+  subtitle   String
+  cuisine    String
+  accent     String
+  deep       String
+  heroImage  String
+  logoImage  String?
+  isShared   Boolean    @default(false)
+  sortOrder  Int        @default(0)
+  categories Category[]
+  items      MenuItem[]
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+}
+model Category {
+  id           String     @id @default(cuid())
+  name         String
+  menuType     String     // food | beverage
+  sortOrder    Int        @default(0)
+  imageUrl     String?
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  restaurantId String
+  items        MenuItem[]
+  @@unique([restaurantId, menuType, name])
+}
+model MenuItem {
+  id           String     @id @default(cuid())
+  number       Int
+  name         String
+  description  String     @default("")
+  priceLabel   String?    // exact label incl. RM; null = show no price (TBC)
+  priceTbc     Boolean    @default(false)
+  menuType     String     // food | beverage
+  visible      Boolean    @default(true)
+  signature    Boolean    @default(false)
+  imageUrl     String?
+  sortOrder    Int        @default(0)
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  restaurantId String
+  category     Category   @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  categoryId   String
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  @@index([restaurantId, menuType, sortOrder])
+}
+
+model Reservation {
+  id             String   @id @default(cuid())
+  restaurantSlug String
+  partySize      Int
+  date           String
+  time           String
+  name           String
+  phone          String
+  status         String   @default("requested")
+  createdAt      DateTime @default(now())
+  @@index([restaurantSlug, createdAt])
+}
