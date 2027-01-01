@@ -36,6 +36,7 @@ export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { rest
   const chooseLang=(l:Lang)=>{setLang(l);try{localStorage.setItem('menu-lang',l);}catch{} setLanguageOpen(false);};
   useEffect(()=>{try{const l=localStorage.getItem('menu-lang');if(l==='en'||l==='tr'||l==='ar')setLang(l);}catch{}},[]);
   const [sheetOpen,setSheetOpen]=useState(false);
+  const [menuRevealed,setMenuRevealed]=useState(false);
   const [drawerOpen,setDrawerOpen]=useState(false);
   const [type,setType]=useState<'food'|'beverage'>('food');
   const [query,setQuery]=useState('');
@@ -84,7 +85,7 @@ export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { rest
 
   const jump=(c:string)=>{ setVisibleCats(grouped.length); requestAnimationFrame(()=>setTimeout(()=>{
     document.getElementById('cat-'+c.replace(/[^a-z0-9]+/gi,'-'))?.scrollIntoView({behavior:'smooth',block:'start'}); },60)); };
-  const choose=(t:'food'|'beverage')=>{ setType(t); setSheetOpen(false);
+  const choose=(t:'food'|'beverage')=>{ setType(t); setSheetOpen(false); setMenuRevealed(true);
     setTimeout(()=>document.getElementById('menu')?.scrollIntoView({behavior:'smooth'}),80); };
 
   const submitReservation=async()=>{
@@ -120,6 +121,7 @@ export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { rest
       <p className="relative z-10 pb-6 text-center text-[11px] uppercase tracking-[0.3em] text-zinc-400">{t.privateTest}</p>
     </section>
 
+    {menuRevealed && <>
     <section id="menu" className="mx-auto max-w-6xl scroll-mt-4 px-4 pb-16 pt-6 sm:px-5 lg:flex lg:max-w-[1440px] lg:gap-10 lg:px-10">
       <aside className="sticky top-0 hidden h-dvh w-72 shrink-0 flex-col overflow-y-auto py-8 pe-2 lg:flex">
         <p className="font-serif text-2xl font-bold text-white">{restaurant.name}</p>
@@ -220,6 +222,7 @@ export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { rest
     <footer className="border-t border-white/10 py-8 text-center text-xs text-zinc-500">
       {restaurant.name} · Johor Bahru · {t.sister}: Singgah Selalu · Bundoo Khan · Al Tarbouch
     </footer>
+    </>}
 
     {showTop && <button aria-label="Back to top" onClick={()=>window.scrollTo({top:0,behavior:'smooth'})}
       className="fixed bottom-5 right-5 z-40 rounded-full p-3.5 text-white shadow-2xl" style={{background:accent}}><ArrowUp className="h-5 w-5"/></button>}
