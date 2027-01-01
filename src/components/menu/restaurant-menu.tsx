@@ -152,12 +152,12 @@ export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { rest
         <p className="mt-8 text-[11px] font-black uppercase tracking-[0.35em]" style={{color:accent}}>{t.menu}</p>
         <div className="mt-4 flex gap-5 pb-3">
           {([['food',t.foodMenu],['beverage',t.beverageMenu]] as const).map(([tp,label])=>(
-            <button key={tp} onClick={()=>setType(tp)} className="border-b-2 pb-2 text-sm font-bold" style={type===tp?{borderColor:accent,color:accent}:{borderColor:'transparent',color:'#d4d4d8'}}>{label}</button>))}
+            <button key={tp} onClick={()=>setType(tp)} className="border-b-2 pb-2 text-sm font-bold" style={type===tp?{borderColor:accent,color:accent}:{borderColor:'transparent',color:mode==='day'?'#44403c':'#d4d4d8'}}>{label}</button>))}
         </div>
         <nav className="mt-4 space-y-0.5">
           {categories.map(c=>(
             <button key={c} onClick={()=>jump(c)} className="block w-full rounded-xl px-3.5 py-2.5 text-left text-[15px] font-semibold transition hover:bg-white/5"
-              style={activeCat===c?{color:accent,background:`${accent}1f`}:{color:'#e4e4e7'}}>{catName(c)}</button>))}
+              style={activeCat===c?{color:accent,background:`${accent}1f`}:{color:mode==='day'?'#292524':'#e4e4e7'}}>{catName(c)}</button>))}
         </nav>
         <button onClick={()=>setLanguageOpen(true)} className="mt-auto flex items-center gap-2 pt-8 text-sm font-semibold text-zinc-300"><Globe className="h-4 w-4"/> {lang==='en'?'English':lang==='tr'?'Türkçe':'العربية'}</button>
       </aside>
@@ -257,18 +257,18 @@ export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { rest
     {showTop && <button aria-label="Back to top" onClick={()=>window.scrollTo({top:0,behavior:'smooth'})}
       className="fixed bottom-5 right-5 z-40 rounded-full p-3.5 text-white shadow-2xl" style={{background:accent}}><ArrowUp className="h-5 w-5"/></button>}
 
-    <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
-      <SheetContent side="bottom" className="mx-auto max-w-lg pb-10">
+    <Dialog open={sheetOpen} onOpenChange={setSheetOpen}>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto">
         <div className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-white/20"/>
-        <SheetTitle>{t.selectMenu}</SheetTitle>
-        <SheetDescription>{restaurant.name} · Johor Bahru</SheetDescription>
+        <DialogTitle>{t.selectMenu}</DialogTitle>
+        <DialogDescription>{restaurant.name} · Johor Bahru</DialogDescription>
         {([['food',t.foodMenu,food.length],['beverage',t.beverageMenu,beverage.length]] as const).map(([tp,label,count])=>(
           <button key={tp} onClick={()=>choose(tp)} className="mt-3 flex w-full items-center justify-between rounded-2xl border border-white/10 bg-white/5 px-5 py-4 text-left transition hover:bg-white/10">
             <span><span className="block font-semibold text-white">{label}</span><span className="text-xs text-zinc-400">{count} {t.items}</span></span>
             <ChevronRight className="h-5 w-5" style={{color:accent}}/>
           </button>))}
-      </SheetContent>
-    </Sheet>
+      </DialogContent>
+    </Dialog>
 
     <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
       <SheetContent side="left" className="flex flex-col">
@@ -308,13 +308,13 @@ export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { rest
       </DialogContent>
     </Dialog>
 
-    <Sheet open={filterOpen} onOpenChange={setFilterOpen}>
-      <SheetContent side="bottom" className="mx-auto max-w-lg pb-10">
+    <Dialog open={filterOpen} onOpenChange={setFilterOpen}>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto">
         <div className="flex items-center justify-between pe-12">
-          <SheetTitle>{t.filter}</SheetTitle>
+          <DialogTitle>{t.filter}</DialogTitle>
           <button className="text-sm font-semibold" style={{color:accent}} onClick={()=>setDraftAvoid([])}>{t.clearAll}</button>
         </div>
-        <SheetDescription className="mt-1">{t.avoid} — {t.filterNote}</SheetDescription>
+        <DialogDescription className="mt-1">{t.avoid} — {t.filterNote}</DialogDescription>
         <div className="mt-5 space-y-1">
           {Object.keys(AVOID).map(name=>{
             const on=draftAvoid.includes(name);
@@ -325,39 +325,39 @@ export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { rest
         </div>
         <button onClick={()=>{setAvoid(draftAvoid);setFilterOpen(false);}}
           className="mt-6 w-full rounded-full py-4 font-black uppercase tracking-widest text-white" style={{background:accent}}>{t.filter}</button>
-      </SheetContent>
-    </Sheet>
+      </DialogContent>
+    </Dialog>
 
-    <Sheet open={languageOpen} onOpenChange={setLanguageOpen}>
-      <SheetContent side="bottom" className="mx-auto max-w-lg pb-10">
-        <SheetTitle>{t.selectLanguage}</SheetTitle>
+    <Dialog open={languageOpen} onOpenChange={setLanguageOpen}>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto">
+        <DialogTitle>{t.selectLanguage}</DialogTitle>
         <div className="mt-5 space-y-1 text-[15px] font-semibold text-white">
           {([['en','English'],['tr','Türkçe'],['ar','العربية']] as [Lang,string][]).map(([l,label])=>(
             <button key={l} onClick={()=>chooseLang(l)} className="flex w-full items-center justify-between rounded-2xl px-4 py-3.5 text-left hover:bg-white/10" style={lang===l?{background:'rgba(255,255,255,0.08)'}:{}}>
               {label}{lang===l && <Check className="h-5 w-5" style={{color:accent}}/>}</button>))}
         </div>
-      </SheetContent>
-    </Sheet>
+      </DialogContent>
+    </Dialog>
 
-    <Sheet open={privacyOpen} onOpenChange={setPrivacyOpen}>
-      <SheetContent side="bottom" className="mx-auto max-w-lg pb-10">
-        <SheetTitle>{t.privacy}</SheetTitle>
-        <SheetDescription className="mt-3 leading-relaxed">
+    <Dialog open={privacyOpen} onOpenChange={setPrivacyOpen}>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto">
+        <DialogTitle>{t.privacy}</DialogTitle>
+        <DialogDescription className="mt-3 leading-relaxed">
           {t.privacyText}
-        </SheetDescription>
-      </SheetContent>
-    </Sheet>
+        </DialogDescription>
+      </DialogContent>
+    </Dialog>
 
-    <Sheet open={resOpen} onOpenChange={setResOpen}>
-      <SheetContent side="bottom" className="mx-auto max-h-[94dvh] max-w-lg overflow-y-auto pb-10">
+    <Dialog open={resOpen} onOpenChange={setResOpen}>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto">
         {resDone ? <div className="py-8 text-center">
           <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full" style={{background:accent}}><Check className="h-8 w-8 text-white"/></span>
-          <SheetTitle className="mt-5">{t.received}</SheetTitle>
-          <SheetDescription className="mt-2">Thank you, {resForm.name}. {t.tableFor} {party} at {restaurant.name} on {resForm.date} at {resForm.time}. {t.confirm}</SheetDescription>
+          <DialogTitle className="mt-5">{t.received}</DialogTitle>
+          <DialogDescription className="mt-2">Thank you, {resForm.name}. {t.tableFor} {party} at {restaurant.name} on {resForm.date} at {resForm.time}. {t.confirm}</DialogDescription>
           <button onClick={()=>setResOpen(false)} className="mt-7 w-full rounded-full py-4 font-black uppercase tracking-widest text-white" style={{background:accent}}>{t.done}</button>
         </div> : resStep===1 ? <>
-          <SheetTitle>{t.reservation}</SheetTitle>
-          <SheetDescription className="mt-1">{restaurant.name} · Johor Bahru — {t.guests}</SheetDescription>
+          <DialogTitle>{t.reservation}</DialogTitle>
+          <DialogDescription className="mt-1">{restaurant.name} · Johor Bahru — {t.guests}</DialogDescription>
           <div className="mt-6 grid grid-cols-5 gap-2.5">
             {Array.from({length:30},(_,i)=>i+1).map(n=>(
               <button key={n} onClick={()=>setParty(n)}
@@ -366,8 +366,8 @@ export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { rest
           </div>
           <button onClick={()=>setResStep(2)} className="mt-7 w-full rounded-full py-4 font-black uppercase tracking-widest text-white" style={{background:accent}}>{t.next}</button>
         </> : <>
-          <SheetTitle>{t.details}</SheetTitle>
-          <SheetDescription className="mt-1">{t.tableFor} {party} · {restaurant.name}</SheetDescription>
+          <DialogTitle>{t.details}</DialogTitle>
+          <DialogDescription className="mt-1">{t.tableFor} {party} · {restaurant.name}</DialogDescription>
           <div className="mt-6 space-y-3">
             <label className="block text-xs font-bold uppercase tracking-wider text-zinc-400">{t.date}
               <input type="date" value={resForm.date} onChange={e=>setResForm({...resForm,date:e.target.value})} className="mt-1.5 h-12 w-full rounded-2xl border border-white/15 bg-white/5 px-4 text-white outline-none [color-scheme:dark]"/></label>
@@ -385,7 +385,7 @@ export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { rest
               className="flex-1 rounded-full py-4 font-black uppercase tracking-widest text-white disabled:opacity-40" style={{background:accent}}>{resBusy?t.sending:t.requestTable}</button>
           </div>
         </>}
-      </SheetContent>
-    </Sheet>
+      </DialogContent>
+    </Dialog>
   </main>;
 }
