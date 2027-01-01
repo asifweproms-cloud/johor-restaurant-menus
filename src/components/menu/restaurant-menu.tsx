@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils';
 import { motion } from 'framer-motion';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Sheet, SheetContent, SheetTitle, SheetDescription } from '@/components/ui/sheet';
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 
 export type Dish = { id:string; number:number; name:string; description:string; priceLabel:string|null; category:string; signature:boolean; imageUrl:string|null };
@@ -113,7 +114,7 @@ export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { rest
       <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/45 to-black/90"/>
       <header className="relative z-10 grid grid-cols-[1fr_auto_1fr] items-center p-5">
         <span/>
-        {restaurant.logoImage ? <Image src={restaurant.logoImage} alt={`${restaurant.name} logo`} width={160} height={100} className="max-h-16 w-auto rounded-2xl bg-black/50 p-2 object-contain ring-1 ring-white/20 backdrop-blur-sm"/> : <span className="font-serif text-xl font-bold text-white">{restaurant.name}</span>}
+        {restaurant.logoImage ? <Image src={restaurant.logoImage} alt={`${restaurant.name} logo`} width={160} height={100} className="max-h-20 w-auto rounded-2xl bg-[#f7f0e1] p-2.5 object-contain shadow-xl ring-1 ring-black/10"/> : <span className="font-serif text-xl font-bold text-white">{restaurant.name}</span>}
         <span className="flex items-center justify-end gap-2">
           <button onClick={()=>setLanguageOpen(true)} className="flex items-center gap-1.5 rounded-full bg-black/40 px-3 py-2 text-xs font-semibold text-white backdrop-blur"><Globe className="h-3.5 w-3.5"/> {lang==='en'?'English':lang==='tr'?'Türkçe':'العربية'}</button>
           <button aria-label="Open menu drawer" onClick={()=>setDrawerOpen(true)} className="rounded-full bg-black/40 p-2.5 text-white backdrop-blur"><MenuIcon className="h-5 w-5"/></button>
@@ -131,7 +132,7 @@ export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { rest
     {menuRevealed && <>
     <header className="sticky top-0 z-40 grid grid-cols-[1fr_auto_1fr] items-center border-b border-white/10 px-4 py-3 backdrop-blur-xl" style={{background:`${restaurant.deep}f2`}}>
       <span/>
-      {restaurant.logoImage ? <Image src={restaurant.logoImage} alt={`${restaurant.name} logo`} width={140} height={80} className="max-h-12 w-auto rounded-xl bg-black/40 p-1.5 object-contain ring-1 ring-white/15"/> : <span className="font-serif text-lg font-bold text-white">{restaurant.name}</span>}
+      {restaurant.logoImage ? <Image src={restaurant.logoImage} alt={`${restaurant.name} logo`} width={140} height={80} className="max-h-14 w-auto rounded-xl bg-[#f7f0e1] p-2 object-contain shadow-lg ring-1 ring-black/10"/> : <span className="font-serif text-lg font-bold text-white">{restaurant.name}</span>}
       <span className="flex items-center justify-end gap-2">
         <button onClick={()=>setLanguageOpen(true)} className="flex items-center gap-1.5 rounded-full bg-white/5 px-3 py-2 text-xs font-semibold text-white ring-1 ring-white/15"><Globe className="h-3.5 w-3.5"/> {lang==='en'?'English':lang==='tr'?'Türkçe':'العربية'}</button>
         <button aria-label="Open menu drawer" onClick={()=>setDrawerOpen(true)} className="rounded-full bg-white/5 p-2.5 text-white ring-1 ring-white/15"><MenuIcon className="h-5 w-5"/></button>
@@ -260,7 +261,7 @@ export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { rest
 
     <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
       <SheetContent side="left" className="flex flex-col">
-        {restaurant.logoImage && <Image src={restaurant.logoImage} alt="" width={140} height={100} className="max-h-24 w-auto rounded-xl object-contain"/>}
+        {restaurant.logoImage && <Image src={restaurant.logoImage} alt="" width={140} height={100} className="max-h-28 w-auto rounded-2xl bg-[#f7f0e1] p-3 object-contain shadow-xl ring-1 ring-black/10"/>}
         <SheetTitle className="mt-4">{restaurant.name}</SheetTitle>
         <SheetDescription>{tagline}</SheetDescription>
         <nav className="mt-8 space-y-1 text-[15px] font-semibold text-zinc-100">
@@ -282,19 +283,19 @@ export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { rest
       </SheetContent>
     </Sheet>
 
-    <Sheet open={!!selected} onOpenChange={o=>{ if(!o) setSelected(null); }}>
-      <SheetContent side="bottom" className="mx-auto max-w-lg overflow-hidden p-0">
+    <Dialog open={!!selected} onOpenChange={o=>{ if(!o) setSelected(null); }}>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto p-0">
         {selected && <>
-          {selected.imageUrl && <Image src={selected.imageUrl} alt="" width={900} height={560} className="h-60 w-full object-cover"/>}
-          <div className="p-6 pb-10">
+          {selected.imageUrl && <Image src={selected.imageUrl} alt="" width={900} height={560} className="h-56 w-full rounded-t-3xl object-cover sm:h-64"/>}
+          <div className="p-6">
             <p className="text-[11px] font-bold uppercase tracking-[0.25em]" style={{color:accent}}>{catName(selected.category)} · No. {selected.number}</p>
-            <SheetTitle className="mt-2 text-3xl">{selected.name}</SheetTitle>
-            <SheetDescription className="mt-2 leading-relaxed text-zinc-300">{selected.description}</SheetDescription>
+            <DialogTitle className="mt-2 text-3xl">{selected.name}</DialogTitle>
+            <DialogDescription className="mt-2 leading-relaxed text-zinc-300">{selected.description}</DialogDescription>
             {selected.priceLabel && <p className="mt-4 text-2xl font-extrabold" style={{color:accent}}>{selected.priceLabel}</p>}
           </div>
         </>}
-      </SheetContent>
-    </Sheet>
+      </DialogContent>
+    </Dialog>
 
     <Sheet open={filterOpen} onOpenChange={setFilterOpen}>
       <SheetContent side="bottom" className="mx-auto max-w-lg pb-10">
