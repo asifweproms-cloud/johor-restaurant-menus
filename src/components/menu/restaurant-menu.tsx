@@ -135,7 +135,7 @@ export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { rest
     </section>}
 
     {menuRevealed && <>
-    <header className="sticky top-0 z-40 grid grid-cols-[1fr_auto_1fr] items-center border-b border-white/10 px-4 py-3 backdrop-blur-xl" style={{background:mode==='day'?'#faf6eef2':`${restaurant.deep}f2`}}>
+    <header className="sticky top-0 z-40 grid grid-cols-[1fr_auto_1fr] items-center px-4 py-3 backdrop-blur-xl" style={{background:mode==='day'?'#faf6eef2':`${restaurant.deep}f2`}}>
       <span/>
       {restaurant.logoImage ? <Image src={restaurant.logoImage} alt={`${restaurant.name} logo`} width={140} height={80} className="max-h-14 w-auto rounded-xl bg-[#f7f0e1] p-2 object-contain shadow-lg ring-1 ring-black/10"/> : <span className="font-serif text-lg font-bold text-white">{restaurant.name}</span>}
       <span className="flex items-center justify-end gap-2">
@@ -149,7 +149,7 @@ export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { rest
         <p className="font-serif text-2xl font-bold text-white">{restaurant.name}</p>
         <p className="mt-1 text-xs text-zinc-400">{tagline}</p>
         <p className="mt-8 text-[11px] font-black uppercase tracking-[0.35em]" style={{color:accent}}>{t.menu}</p>
-        <div className="mt-4 flex gap-5 border-b border-white/10 pb-3">
+        <div className="mt-4 flex gap-5 pb-3">
           {([['food',t.foodMenu],['beverage',t.beverageMenu]] as const).map(([tp,label])=>(
             <button key={tp} onClick={()=>setType(tp)} className="border-b-2 pb-2 text-sm font-bold" style={type===tp?{borderColor:accent,color:accent}:{borderColor:'transparent',color:'#d4d4d8'}}>{label}</button>))}
         </div>
@@ -216,7 +216,7 @@ export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { rest
           <div className="mt-2 h-0.5 w-14 rounded" style={{background:accent}}/>
           <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 lg:gap-6 xl:grid-cols-3">
             {g.dishes.map(d=>(
-              <button key={d.id} onClick={()=>setSelected(d)} className="group overflow-hidden rounded-3xl bg-zinc-900/90 text-start shadow-lg transition hover:-translate-y-0.5 lg:flex lg:flex-row-reverse lg:items-stretch">
+              <button key={d.id} onClick={()=>setSelected(d)} className="group overflow-hidden rounded-2xl bg-zinc-900/70 text-start transition lg:flex lg:flex-row-reverse lg:items-stretch">
                 <div className="relative lg:w-44 lg:shrink-0 xl:w-48">
                   {d.imageUrl && <Image src={d.imageUrl} alt="" width={600} height={420} loading="lazy" sizes="(max-width:640px) 50vw, (max-width:1280px) 176px, 192px" className="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-105 lg:aspect-auto lg:h-full lg:min-h-40"/>}
                   {d.signature && <Badge className="absolute start-2 top-2 text-[10px] font-black uppercase tracking-wider text-white" style={{background:accent}}>{t.signature}</Badge>}
@@ -234,7 +234,7 @@ export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { rest
       </div>
     </section>
 
-    <section className="border-t border-white/10 py-14">
+    <section className="py-14">
       <div className="mx-auto flex max-w-md flex-col items-center px-5 text-center">
         <QrCode className="h-6 w-6" style={{color:accent}}/>
         <h3 className="mt-2 font-serif text-2xl text-white">{t.scan}</h3>
