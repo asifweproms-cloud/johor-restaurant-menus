@@ -64,6 +64,7 @@ export function RestaurantMenu({ restaurant, food, beverage }: { restaurant:Rest
   const [avoid,setAvoid]=useState<string[]>([]);
   const [draftAvoid,setDraftAvoid]=useState<string[]>([]);
   const [privacyOpen,setPrivacyOpen]=useState(false);
+  const [infoOpen,setInfoOpen]=useState(false);
   const [languageOpen,setLanguageOpen]=useState(false);
   const [resOpen,setResOpen]=useState(false);
   const [resStep,setResStep]=useState(1);
@@ -123,7 +124,12 @@ export function RestaurantMenu({ restaurant, food, beverage }: { restaurant:Rest
       <div className="absolute inset-0"><Image src={restaurant.heroImage} alt="" fill priority sizes="100vw" className="kenburns object-cover"/></div>
       <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/45 to-black/90"/>
       <header className="relative z-10 grid grid-cols-[1fr_auto_1fr] items-center p-5">
-        <span/>
+        <span className="hidden items-center gap-5 lg:flex">
+          <span className="font-serif text-lg font-bold text-white">{restaurant.name}</span>
+          <button onClick={()=>setInfoOpen(true)} className="text-sm font-bold" style={{color:accent}}>{lang==='tr'?'Daha Fazla Bilgi':lang==='ar'?'مزيد من المعلومات':'More Info'}</button>
+          <button onClick={()=>{setResStep(1);setResDone(false);setResOpen(true);}} className="text-sm font-bold" style={{color:accent}}>{t.reservation}</button>
+        </span>
+        <span className="lg:hidden"/>
         {restaurant.logoImage ? <Image src={restaurant.logoImage} alt={`${restaurant.name} logo`} width={160} height={100} className="max-h-20 w-auto rounded-2xl bg-[#f7f0e1] p-2.5 object-contain shadow-xl ring-1 ring-black/10"/> : <span className="font-serif text-xl font-bold text-white">{restaurant.name}</span>}
         <span className="flex items-center justify-end gap-2">
           <button aria-label="Toggle day night mode" onClick={toggleMode} className="rounded-full bg-black/40 p-2.5 text-white backdrop-blur">{mode==='night'?<Sun className="h-5 w-5"/>:<Moon className="h-5 w-5"/>}</button>
@@ -141,7 +147,12 @@ export function RestaurantMenu({ restaurant, food, beverage }: { restaurant:Rest
 
     {menuRevealed && <>
     <header className="sticky top-0 z-40 grid grid-cols-[1fr_auto_1fr] items-center px-4 py-3 backdrop-blur-xl" style={{background:mode==='day'?'#faf6eef2':`${restaurant.deep}f2`}}>
-      <span/>
+      <span className="hidden items-center gap-5 lg:flex">
+        <span className="font-serif text-lg font-bold text-white">{restaurant.name}</span>
+        <button onClick={()=>setInfoOpen(true)} className="text-sm font-bold" style={{color:accent}}>{lang==='tr'?'Daha Fazla Bilgi':lang==='ar'?'مزيد من المعلومات':'More Info'}</button>
+        <button onClick={()=>{setResStep(1);setResDone(false);setResOpen(true);}} className="text-sm font-bold" style={{color:accent}}>{t.reservation}</button>
+      </span>
+      <span className="lg:hidden"/>
       {restaurant.logoImage ? <Image src={restaurant.logoImage} alt={`${restaurant.name} logo`} width={140} height={80} className="max-h-14 w-auto rounded-xl bg-[#f7f0e1] p-2 object-contain shadow-lg ring-1 ring-black/10"/> : <span className="font-serif text-lg font-bold text-white">{restaurant.name}</span>}
       <span className="flex items-center justify-end gap-2">
         <button aria-label="Toggle day night mode" onClick={toggleMode} className="rounded-full bg-white/5 p-2.5 text-white ring-1 ring-white/15">{mode==='night'?<Sun className="h-5 w-5"/>:<Moon className="h-5 w-5"/>}</button>
@@ -269,7 +280,7 @@ export function RestaurantMenu({ restaurant, food, beverage }: { restaurant:Rest
     </Dialog>
 
     <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
-      <SheetContent side="left" className="flex flex-col">
+      <SheetContent side="right" className="flex flex-col">
         {restaurant.logoImage && <Image src={restaurant.logoImage} alt="" width={140} height={100} className="max-h-28 w-auto rounded-2xl bg-[#f7f0e1] p-3 object-contain shadow-xl ring-1 ring-black/10"/>}
         <SheetTitle className="mt-4">{restaurant.name}</SheetTitle>
         <SheetDescription>{tagline}</SheetDescription>
@@ -337,6 +348,19 @@ export function RestaurantMenu({ restaurant, food, beverage }: { restaurant:Rest
       </DialogContent>
     </Dialog>
 
+    <Dialog open={infoOpen} onOpenChange={setInfoOpen}>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto text-center">
+        {restaurant.logoImage && <Image src={restaurant.logoImage} alt="" width={140} height={100} className="mx-auto max-h-28 w-auto rounded-2xl bg-[#f7f0e1] p-3 object-contain shadow-xl ring-1 ring-black/10"/>}
+        <DialogTitle className="mt-4 text-3xl">{restaurant.name}</DialogTitle>
+        <DialogDescription className="mt-1">{tagline}</DialogDescription>
+        <div className="mt-6 space-y-4 text-left text-sm leading-relaxed text-zinc-300">
+          <p><span className="block text-[11px] font-black uppercase tracking-[0.25em]" style={{color:accent}}>{lang==='tr'?'Adres':lang==='ar'?'العنوان':'Address'}</span>Johor Bahru, Malaysia</p>
+          <p><span className="block text-[11px] font-black uppercase tracking-[0.25em]" style={{color:accent}}>{lang==='tr'?'Yardıma mı ihtiyacınız var?':lang==='ar'?'تحتاج مساعدة؟':'Need Help?'}</span>{lang==='tr'?'Rezervasyon için lütfen rezervasyon formunu kullanın.':lang==='ar'?'للحجز، يرجى استخدام نموذج الحجز.':'For a table, please use the reservation form.'}</p>
+        </div>
+        <button onClick={()=>{setInfoOpen(false);setResStep(1);setResDone(false);setResOpen(true);}} className="mt-7 w-full rounded-full py-4 font-black uppercase tracking-widest text-white" style={{background:accent}}>{t.reservation}</button>
+      </DialogContent>
+    </Dialog>
+
     <Dialog open={privacyOpen} onOpenChange={setPrivacyOpen}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto">
         <DialogTitle>{t.privacy}</DialogTitle>
@@ -356,13 +380,14 @@ export function RestaurantMenu({ restaurant, food, beverage }: { restaurant:Rest
         </div> : resStep===1 ? <>
           <DialogTitle>{t.reservation}</DialogTitle>
           <DialogDescription className="mt-1">{restaurant.name} · Johor Bahru — {t.guests}</DialogDescription>
-          <div className="mt-6 grid grid-cols-5 gap-2.5">
+          <div className="mt-6 grid grid-cols-4 gap-2.5">
             {Array.from({length:30},(_,i)=>i+1).map(n=>(
               <button key={n} onClick={()=>setParty(n)}
                 className="rounded-2xl border py-3.5 font-bold text-white transition"
                 style={party===n?{borderColor:accent,background:`${accent}26`,color:accent}:{borderColor:'rgba(255,255,255,0.15)'}}>{n===30?'30+':n}</button>))}
           </div>
-          <button onClick={()=>setResStep(2)} className="mt-7 w-full rounded-full py-4 font-black uppercase tracking-widest text-white" style={{background:accent}}>{t.next}</button>
+          <p className="mt-5 text-center text-xs leading-relaxed text-zinc-400">{lang==='tr'?'Büyük gruplar için lütfen iletişim bilgilerinizi bırakın, size ulaşalım.':lang==='ar'?'للمجموعات الكبيرة، يرجى ترك بيانات الاتصال وسنتواصل معك.':'For large parties, please leave your contact details and we will get in touch.'}</p>
+          <button onClick={()=>setResStep(2)} className="mt-5 w-full rounded-full py-4 font-black uppercase tracking-widest text-white" style={{background:accent}}>{t.next}</button>
         </> : <>
           <DialogTitle>{t.details}</DialogTitle>
           <DialogDescription className="mt-1">{t.tableFor} {party} · {restaurant.name}</DialogDescription>
