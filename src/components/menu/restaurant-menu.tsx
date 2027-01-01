@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
-import { ArrowUp, CalendarCheck, Check, ChevronRight, Globe, Instagram, Menu as MenuIcon, QrCode, Search, ShieldCheck, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowUp, CalendarCheck, Check, ChevronRight, Globe, Instagram, Menu as MenuIcon, QrCode, Search, ShieldCheck, SlidersHorizontal, Sun, Moon, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { motion } from 'framer-motion';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -37,6 +37,10 @@ const TAGLINE:Record<string,Record<Lang,string>>={
 };
 export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { restaurant:RestaurantInfo; food:Dish[]; beverage:Dish[]; qrDataUrl:string }) {
   const [lang,setLang]=useState<Lang>('en');
+  const [mode,setMode]=useState<'day'|'night'>('night');
+  const toggleMode=()=>{const m=mode==='night'?'day':'night';setMode(m);try{localStorage.setItem('menu-mode',m);}catch{}};
+  useEffect(()=>{try{const m=localStorage.getItem('menu-mode');if(m==='day'||m==='night')setMode(m);}catch{}},[]);
+  useEffect(()=>{document.documentElement.classList.toggle('day-mode',mode==='day');},[mode]);
   const t=T[lang]; const tagline=TAGLINE[restaurant.slug]?.[lang]??restaurant.cuisine;
   const catName=(c:string)=>lang==='en'?c:(CAT_T[c]?.[lang==='tr'?0:1]??c);
   const chooseLang=(l:Lang)=>{setLang(l);try{localStorage.setItem('menu-lang',l);}catch{} setLanguageOpen(false);};
@@ -108,14 +112,15 @@ export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { rest
     }catch{ setResError(t.couldNot); }
     finally{ setResBusy(false); }
   };
-  return <main dir={lang==='ar'?'rtl':'ltr'} className="min-h-dvh" style={{background:restaurant.deep, ['--accent' as string]:accent}}>
-    {!menuRevealed && <section className="relative flex min-h-dvh flex-col overflow-hidden">
+  return <main dir={lang==='ar'?'rtl':'ltr'} className={`min-h-dvh ${mode==='day'?'day-mode':''}`} style={{background:mode==='day'?'#faf6ee':restaurant.deep, ['--accent' as string]:accent}}>
+    {!menuRevealed && <section className="splash relative flex min-h-dvh flex-col overflow-hidden">
       <div className="absolute inset-0"><Image src={restaurant.heroImage} alt="" fill priority sizes="100vw" className="kenburns object-cover"/></div>
       <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/45 to-black/90"/>
       <header className="relative z-10 grid grid-cols-[1fr_auto_1fr] items-center p-5">
         <span/>
         {restaurant.logoImage ? <Image src={restaurant.logoImage} alt={`${restaurant.name} logo`} width={160} height={100} className="max-h-20 w-auto rounded-2xl bg-[#f7f0e1] p-2.5 object-contain shadow-xl ring-1 ring-black/10"/> : <span className="font-serif text-xl font-bold text-white">{restaurant.name}</span>}
         <span className="flex items-center justify-end gap-2">
+          <button aria-label="Toggle day night mode" onClick={toggleMode} className="rounded-full bg-black/40 p-2.5 text-white backdrop-blur">{mode==='night'?<Sun className="h-5 w-5"/>:<Moon className="h-5 w-5"/>}</button>
           <button onClick={()=>setLanguageOpen(true)} className="flex items-center gap-1.5 rounded-full bg-black/40 px-3 py-2 text-xs font-semibold text-white backdrop-blur"><Globe className="h-3.5 w-3.5"/> {lang==='en'?'English':lang==='tr'?'Türkçe':'العربية'}</button>
           <button aria-label="Open menu drawer" onClick={()=>setDrawerOpen(true)} className="rounded-full bg-black/40 p-2.5 text-white backdrop-blur"><MenuIcon className="h-5 w-5"/></button>
         </span>
@@ -130,10 +135,11 @@ export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { rest
     </section>}
 
     {menuRevealed && <>
-    <header className="sticky top-0 z-40 grid grid-cols-[1fr_auto_1fr] items-center border-b border-white/10 px-4 py-3 backdrop-blur-xl" style={{background:`${restaurant.deep}f2`}}>
+    <header className="sticky top-0 z-40 grid grid-cols-[1fr_auto_1fr] items-center border-b border-white/10 px-4 py-3 backdrop-blur-xl" style={{background:mode==='day'?'#faf6eef2':`${restaurant.deep}f2`}}>
       <span/>
       {restaurant.logoImage ? <Image src={restaurant.logoImage} alt={`${restaurant.name} logo`} width={140} height={80} className="max-h-14 w-auto rounded-xl bg-[#f7f0e1] p-2 object-contain shadow-lg ring-1 ring-black/10"/> : <span className="font-serif text-lg font-bold text-white">{restaurant.name}</span>}
       <span className="flex items-center justify-end gap-2">
+        <button aria-label="Toggle day night mode" onClick={toggleMode} className="rounded-full bg-white/5 p-2.5 text-white ring-1 ring-white/15">{mode==='night'?<Sun className="h-5 w-5"/>:<Moon className="h-5 w-5"/>}</button>
         <button onClick={()=>setLanguageOpen(true)} className="flex items-center gap-1.5 rounded-full bg-white/5 px-3 py-2 text-xs font-semibold text-white ring-1 ring-white/15"><Globe className="h-3.5 w-3.5"/> {lang==='en'?'English':lang==='tr'?'Türkçe':'العربية'}</button>
         <button aria-label="Open menu drawer" onClick={()=>setDrawerOpen(true)} className="rounded-full bg-white/5 p-2.5 text-white ring-1 ring-white/15"><MenuIcon className="h-5 w-5"/></button>
       </span>
@@ -166,7 +172,7 @@ export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { rest
           {avoid.length>0 && <span className="absolute -end-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-black text-white" style={{background:accent}}>{avoid.length}</span>}
         </button>
       </div>
-      <div className="sticky top-[72px] z-30 -mx-4 px-4 py-3 backdrop-blur-xl sm:-mx-5 sm:px-5 lg:hidden" style={{background:`${restaurant.deep}e6`}}>
+      <div className="sticky top-[72px] z-30 -mx-4 px-4 py-3 backdrop-blur-xl sm:-mx-5 sm:px-5 lg:hidden" style={{background:mode==='day'?'#faf6eee6':`${restaurant.deep}e6`}}>
         <Tabs value={type} onValueChange={v=>setType(v as 'food'|'beverage')}>
           <TabsList className="w-full justify-start gap-6 rounded-none bg-transparent p-0">
             <TabsTrigger value="food" className="rounded-none border-b-2 border-transparent px-1 pb-2.5 text-sm normal-case tracking-normal data-[state=active]:bg-transparent" style={type==='food'?{borderColor:accent,color:accent}:{}}>{t.foodMenu}</TabsTrigger>
@@ -210,7 +216,7 @@ export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { rest
           <div className="mt-2 h-0.5 w-14 rounded" style={{background:accent}}/>
           <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 lg:gap-6 xl:grid-cols-3">
             {g.dishes.map(d=>(
-              <button key={d.id} onClick={()=>setSelected(d)} className="group overflow-hidden rounded-3xl bg-zinc-900/90 text-start shadow-lg ring-1 ring-white/5 transition hover:-translate-y-0.5 lg:flex lg:flex-row-reverse lg:items-stretch">
+              <button key={d.id} onClick={()=>setSelected(d)} className="group overflow-hidden rounded-3xl bg-zinc-900/90 text-start shadow-lg transition hover:-translate-y-0.5 lg:flex lg:flex-row-reverse lg:items-stretch">
                 <div className="relative lg:w-44 lg:shrink-0 xl:w-48">
                   {d.imageUrl && <Image src={d.imageUrl} alt="" width={600} height={420} loading="lazy" sizes="(max-width:640px) 50vw, (max-width:1280px) 176px, 192px" className="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-105 lg:aspect-auto lg:h-full lg:min-h-40"/>}
                   {d.signature && <Badge className="absolute start-2 top-2 text-[10px] font-black uppercase tracking-wider text-white" style={{background:accent}}>{t.signature}</Badge>}

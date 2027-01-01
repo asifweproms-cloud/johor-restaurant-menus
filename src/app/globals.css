@@ -5,3 +5,18 @@ body { background:#0b0b0d; color:#f5f1e8; font-family: var(--font-inter), system
 .no-scrollbar::-webkit-scrollbar{display:none} .no-scrollbar{scrollbar-width:none}
 @keyframes kenburns { from{transform:scale(1)} to{transform:scale(1.12)} }
 .kenburns{animation:kenburns 18s ease-in-out infinite alternate}
+
+/* Day mode */
+.day-mode{color:#1c1917}
+.day-mode .text-white{color:#1c1917!important}
+.day-mode .text-zinc-100,.day-mode .text-zinc-200,.day-mode .text-zinc-300{color:#292524!important}
+.day-mode .text-zinc-400,.day-mode .text-zinc-500{color:#57534e!important}
+.day-mode .bg-zinc-900\/90,.day-mode .bg-zinc-950{background:#ffffff!important}
+.day-mode .bg-white\/5{background:rgba(0,0,0,.05)!important}
+.day-mode .bg-white\/10{background:rgba(0,0,0,.08)!important}
+.day-mode .border-white\/10,.day-mode .border-white\/15,.day-mode .border-white\/25{border-color:rgba(0,0,0,.14)!important}
+.day-mode input{color:#1c1917!important}
+.day-mode input::placeholder{color:#78716c!important}
+html.day-mode [data-radix-popper-content-wrapper],html.day-mode [role=dialog]{color:#1c1917}
+.day-mode .splash .text-white{color:#fff!important}
+.day-mode .splash .text-zinc-100{color:#f4f4f5!important}
