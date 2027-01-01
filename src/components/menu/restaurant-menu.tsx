@@ -35,7 +35,7 @@ const TAGLINE:Record<string,Record<Lang,string>>={
  'bundoo-khan':{en:'Pakistani & Indian Royal Fine Dining · Since 1948',tr:'Pakistan ve Hint Kraliyet Mutfağı · 1948’den beri',ar:'مطبخ باكستاني وهندي ملكي · منذ 1948'},
  'al-tarbouch':{en:'Turkish & Middle Eastern Fine Dining',tr:'Türk ve Orta Doğu Mutfağı',ar:'مطبخ تركي وشرق أوسطي فاخر'},
 };
-export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { restaurant:RestaurantInfo; food:Dish[]; beverage:Dish[]; qrDataUrl:string }) {
+export function RestaurantMenu({ restaurant, food, beverage }: { restaurant:RestaurantInfo; food:Dish[]; beverage:Dish[]; qrDataUrl:string }) {
   const [lang,setLang]=useState<Lang>('en');
   const [mode,setMode]=useState<'day'|'night'>('night');
   const [view,setView]=useState<'grid'|'list'>('grid');
@@ -199,7 +199,7 @@ export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { rest
         <div className="mt-1 flex gap-3 overflow-x-auto pb-1 no-scrollbar">
           {catTiles.map(t=>(
             <button key={t.name} onClick={()=>jump(t.name)} className="w-20 shrink-0 text-center">
-              <span className="block overflow-hidden rounded-2xl border-2" style={{borderColor:activeCat===t.name?accent:'transparent'}}>
+              <span className="block overflow-hidden rounded-none" style={{borderColor:activeCat===t.name?accent:'transparent'}}>
                 {t.image && <Image src={t.image} alt="" width={160} height={160} loading="lazy" className="aspect-square w-full object-cover"/>}
               </span>
               <span className={cn('mt-1.5 block truncate text-[11px] font-semibold',activeCat===t.name?'text-white':'text-zinc-400')}>{catName(t.name)}</span>
@@ -221,12 +221,12 @@ export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { rest
           <div className="mt-2 h-0.5 w-14 rounded" style={{background:accent}}/>
           <div className={`mt-6 grid gap-3 sm:gap-5 lg:grid-cols-3 lg:gap-6 xl:grid-cols-3 ${view==='list'?'grid-cols-1':'grid-cols-2'}`}>
             {g.dishes.map(d=>(
-              <button key={d.id} onClick={()=>setSelected(d)} className={`group overflow-hidden rounded-2xl bg-zinc-900/70 text-start transition lg:flex lg:flex-row-reverse lg:items-stretch ${view==='list'?'flex flex-row-reverse items-stretch':''}`}>
-                <div className={`relative lg:w-44 lg:shrink-0 xl:w-48 ${view==='list'?'w-32 shrink-0 sm:w-40':''}`}>
+              <button key={d.id} onClick={()=>setSelected(d)} className={`group overflow-hidden rounded-none bg-zinc-900/70 text-start transition lg:flex lg:flex-row-reverse lg:items-stretch ${view==='list'?'flex flex-row-reverse items-stretch':''}`}>
+                <div className={`relative lg:w-44 lg:shrink-0 xl:w-48 ${view==='list'?'w-1/2 shrink-0':''}`}>
                   {d.imageUrl && <Image src={d.imageUrl} alt="" width={600} height={420} loading="lazy" sizes="(max-width:640px) 50vw, (max-width:1280px) 176px, 192px" className={`w-full object-cover transition duration-500 group-hover:scale-105 lg:aspect-auto lg:h-full lg:min-h-40 ${view==='list'?'h-full min-h-28':'aspect-[4/3]'}`}/>}
                   {d.signature && <Badge className="absolute start-2 top-2 text-[10px] font-black uppercase tracking-wider text-white" style={{background:accent}}>{t.signature}</Badge>}
                 </div>
-                <div className={`p-3.5 sm:p-4 lg:flex lg:flex-1 lg:flex-col lg:p-5 ${view==='list'?'flex flex-1 flex-col':''}`}>
+                <div className={`p-3.5 sm:p-4 lg:flex lg:flex-1 lg:flex-col lg:p-5 ${view==='list'?'flex w-1/2 flex-col':''}`}>
                   <p className="line-clamp-2 min-h-10 font-semibold leading-snug text-white lg:min-h-0 lg:text-lg">{d.name}</p>
                   <p className="mt-1 line-clamp-2 hidden text-xs leading-relaxed text-zinc-400 sm:block lg:mt-2 lg:line-clamp-3 lg:text-sm">{d.description}</p>
                   {d.priceLabel && <p className="mt-2 font-extrabold lg:mt-auto lg:pt-3 lg:text-lg" style={{color:accent}}>{d.priceLabel}</p>}
@@ -239,16 +239,7 @@ export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { rest
       </div>
     </section>
 
-    <section className="py-14">
-      <div className="mx-auto flex max-w-md flex-col items-center px-5 text-center">
-        <QrCode className="h-6 w-6" style={{color:accent}}/>
-        <h3 className="mt-2 font-serif text-2xl text-white">{t.scan}</h3>
-        <p className="mt-1 text-sm text-zinc-400">{restaurant.name} · Johor Bahru</p>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={qrDataUrl} alt={`QR code for ${restaurant.name} menu`} className="mt-5 w-44 rounded-3xl bg-white p-3"/>
-        <p className="mt-4 text-xs text-zinc-500">{t.refPhotos}</p>
-      </div>
-    </section>
+    <footer className="py-10 text-center"><p className="font-serif text-lg font-semibold text-white">{restaurant.name}</p><p className="mt-1 text-sm text-zinc-400">Johor Bahru</p></footer>
     <footer className="border-t border-white/10 py-8 text-center text-xs text-zinc-500">
       {restaurant.name} · Johor Bahru · {t.sister}: Singgah Selalu · Bundoo Khan · Al Tarbouch
     </footer>
@@ -297,7 +288,7 @@ export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { rest
     <Dialog open={!!selected} onOpenChange={o=>{ if(!o) setSelected(null); }}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto p-0">
         {selected && <>
-          {selected.imageUrl && <Image src={selected.imageUrl} alt="" width={900} height={560} className="h-56 w-full rounded-t-3xl object-cover sm:h-64"/>}
+          {selected.imageUrl && <Image src={selected.imageUrl} alt="" width={900} height={560} className="h-56 w-full rounded-none object-cover sm:h-64"/>}
           <div className="p-6">
             <p className="text-[11px] font-bold uppercase tracking-[0.25em]" style={{color:accent}}>{catName(selected.category)} · No. {selected.number}</p>
             <DialogTitle className="mt-2 text-3xl">{selected.name}</DialogTitle>
