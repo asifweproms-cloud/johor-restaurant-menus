@@ -26,3 +26,5 @@ html.day-mode [role=dialog] .text-white{color:#1c1917!important}
 html.day-mode [role=dialog] .text-zinc-300,html.day-mode [role=dialog] .text-zinc-400{color:#44403c!important}
 html.day-mode [role=dialog] button{color:inherit}
 html.day-mode [role=dialog] input,html.day-mode [role=dialog] select{color:#1c1917!important;background:rgba(0,0,0,.05)!important;border-color:rgba(0,0,0,.2)!important}
+
+.day-mode .bg-zinc-900\/70{background:#ffffff!important;box-shadow:0 6px 24px rgba(60,45,20,.08)}
