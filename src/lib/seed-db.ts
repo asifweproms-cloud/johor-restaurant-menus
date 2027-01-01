@@ -10,7 +10,7 @@ import manifest from './image-manifest.json';
 type SeedItem = { number: number; category: string; name: string; price_label: string | null; price_tbc: boolean; description: string; menu_type: string };
 const META: Record<string, { cuisine: string; accent: string; deep: string; hero: string; logo: string | null; order: number }> = {
   'singgah-selalu': { cuisine: 'Seafood Restaurant', accent: '#e4572e', deep: '#0a2540', hero: '/images/singgah-selalu/img-001-001.jpg', logo: '/images/singgah-selalu/img-001-000.jpg', order: 1 },
-  'bundoo-khan': { cuisine: 'Pakistani & Indian Royal Fine Dining · Since 1948', accent: '#d4a017', deep: '#0d2b1d', hero: '/images/bundoo-khan/img-001-002.jpg', logo: '/images/bundoo-khan/logo.png', order: 2 },
+  'bundoo-khan': { cuisine: 'Pakistani & Indian Royal Fine Dining · Since 1948', accent: '#d4a017', deep: '#0d2b1d', hero: '/images/bundoo-khan/img-015-047.jpg', logo: '/images/bundoo-khan/logo.png', order: 2 },
   'al-tarbouch': { cuisine: 'Turkish & Middle Eastern Fine Dining · مطعم طربوش', accent: '#c0392b', deep: '#160b0b', hero: '/images/al-tarbouch/img-001-002.jpg', logo: '/images/al-tarbouch/logo.png', order: 3 },
   'drinks': { cuisine: 'Shared Beverage Menu', accent: '#d4a017', deep: '#10231a', hero: '/images/drinks/img-002-005.jpg', logo: null, order: 4 },
 };

@@ -101,24 +101,19 @@ export function RestaurantMenu({ restaurant, food, beverage, qrDataUrl }: { rest
   return <main dir={lang==='ar'?'rtl':'ltr'} className="min-h-dvh" style={{background:restaurant.deep, ['--accent' as string]:accent}}>
     <section className="relative flex min-h-dvh flex-col overflow-hidden">
       <div className="absolute inset-0"><Image src={restaurant.heroImage} alt="" fill priority sizes="100vw" className="kenburns object-cover"/></div>
-      <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/25 to-black/90"/>
+      <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/45 to-black/90"/>
       <header className="relative z-10 flex items-center justify-between p-5">
         <button aria-label="Open menu drawer" onClick={()=>setDrawerOpen(true)} className="rounded-full bg-black/40 p-2.5 text-white backdrop-blur"><MenuIcon className="h-5 w-5"/></button>
         <button onClick={()=>setLanguageOpen(true)} className="flex items-center gap-1.5 rounded-full bg-black/40 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur"><Globe className="h-3.5 w-3.5"/> {lang==='en'?'English':lang==='tr'?'Türkçe':'العربية'}</button>
       </header>
       <motion.div initial={{opacity:0,y:24}} animate={{opacity:1,y:0}} transition={{duration:0.7,ease:'easeOut'}} className="relative z-10 flex flex-1 flex-col items-center justify-center px-6 text-center">
-        {restaurant.logoImage && <Image src={restaurant.logoImage} alt={`${restaurant.name} logo`} width={220} height={160} className="mb-5 max-h-36 w-auto rounded-2xl object-contain drop-shadow-2xl"/>}
+        {restaurant.logoImage && <Image src={restaurant.logoImage} alt={`${restaurant.name} logo`} width={220} height={160} className="mb-5 max-h-36 w-auto rounded-3xl bg-black/50 p-3 object-contain shadow-2xl ring-1 ring-white/20 backdrop-blur-sm"/>}
         <p className="text-[11px] font-bold uppercase tracking-[0.35em]" style={{color:accent}}>Johor Bahru · Malaysia</p>
-        <h1 className="mt-3 font-serif text-5xl font-bold leading-tight text-white sm:text-7xl">{restaurant.name}</h1>
-        <p className="mt-3 max-w-md text-sm text-zinc-200 sm:text-base">{restaurant.cuisine}</p>
+        <h1 className="mt-3 font-serif text-5xl font-bold leading-tight text-white drop-shadow-[0_2px_18px_rgba(0,0,0,0.9)] sm:text-7xl">{restaurant.name}</h1>
+        <p className="mt-3 max-w-md text-sm font-medium text-zinc-100 drop-shadow-[0_1px_10px_rgba(0,0,0,0.9)] sm:text-base">{restaurant.cuisine}</p>
         <div className="mx-auto mt-6 h-px w-24" style={{background:accent}}/>
         <button onClick={()=>setSheetOpen(true)} className="mt-8 rounded-full px-10 py-4 text-sm font-black uppercase tracking-[0.3em] text-white shadow-2xl transition hover:scale-105" style={{background:accent}}>{t.menu}</button>
-        <div className="mt-4 flex gap-3">
-          <button onClick={()=>choose('food')} className="rounded-full border border-white/40 bg-black/30 px-5 py-2 text-xs font-bold uppercase tracking-widest text-white backdrop-blur">{t.food}</button>
-          <button onClick={()=>choose('beverage')} className="rounded-full border border-white/40 bg-black/30 px-5 py-2 text-xs font-bold uppercase tracking-widest text-white backdrop-blur">{t.beverage}</button>
-        </div>
       </motion.div>
-      <p className="relative z-10 pb-6 text-center text-[11px] uppercase tracking-[0.3em] text-zinc-400">{t.privateTest}</p>
     </section>
 
     {menuRevealed && <>
